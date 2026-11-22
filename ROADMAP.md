@@ -11,6 +11,15 @@ Phase numbers here are **product milestones**, not `pipeline.json` states (`init
 
 ---
 
+## Shaping
+
+<!-- Product priorities only. sync_vault_devlog reads open bullets here first. Skip ✅ / [x]. -->
+<!-- Decision, not a task: the first [OPEN] row (V2 Sovereign UC stamp) is already in the tree (V2-S188–S190, VERSION 0.16.91 / 0.17.140-v2). Teach-A/B/C and the Knots IBD scan need a human pick before the next product feature. -->
+
+- [x] Ship gates follow CEO t238u: a missing `docs/E2E_COMET_SCENARIOS.md` is not a hard failure when `web_e2e.comet_required` is false. Playwright config, specs, and S-ids stay required. Isolation (V2-S7) and secret-wall (V2-S6) count from Playwright alone. Do not restore the Comet doc.
+
+---
+
 ## Phase 0 — Correctness lab (CLI, offline, no secrets)
 
 **Outcome:** Safe foundation for derivation and validation with **zero network** and **zero secret retention**.

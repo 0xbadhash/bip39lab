@@ -1,4 +1,4 @@
-# PR Draft — accept night-shift `--skip-hardcodes`
+# PR Draft — Comet is not a ship gate (CEO t238u)
 
 **Spec waiver:** hotfix
 
@@ -6,73 +6,55 @@ edit_guard: allow_test_edits
 
 ## What Problem This Solves
 
-Night-shift readiness runs `scripts/validate.py full --skip-hardcodes` because `check_hardcodes.py` is already its own gate. This product's `validate.py` rejected that flag (`unrecognized arguments`, exit 2), so `validate_full` failed before type, lint, or tests ran.
+`/pr_review` stayed blocked at 75 after the `--skip-hardcodes` hotfix. Hard gates require `docs/E2E_COMET_SCENARIOS.md`, which CEO t238u removed (`b65f451`: Comet is not a ship gate). The stdlib plugin parser also dropped `property_tests` and `comet_doc` because `.venv` has no PyYAML, so product traits failed closed even though Playwright already has isolation `V2-S7` and secret-wall `V2-S6`.
 
 ## Why This Change Was Made
 
-The harness source of truth already accepts `--skip-hardcodes` and skips only the hardcodes section. This checkout was behind that flag. Default `full` and `hygiene` still run `check_hardcodes.py`.
+Night-shift readiness is green, but a new product `/execute_dev` cannot reach an approved score while this gate still demands the deleted Comet doc. The product plugin now sets `web_e2e.comet_required: false`. Playwright config, specs, and S-ids stay mandatory. The default, when the flag is omitted, still fails closed.
 
 ## User Impact
 
-Operators and the night-shift runner can pass `--skip-hardcodes` without an argparse error. A plain `python3 scripts/validate.py full` still includes the hardcode scan. No lab page, mnemonic, or derivation path changes.
+Lab pages, mnemonics, and derivation do not change. Operators can pass ship hard gates without restoring the Comet scenario doc. A product that does not set the flag still needs that doc.
 
 ## Evidence
 
-- Red: `tests/test_validate_skip_hardcodes.py` — 2 failed, 1 passed. Help text lacked `--skip-hardcodes`. `hygiene --skip-hardcodes` raised `SystemExit: 2` (`unrecognized arguments: --skip-hardcodes`).
-- Green: the same file — 3 passed.
-- `.venv/bin/python scripts/validate.py full` → 6/6 gates passed.
-- `.venv/bin/python scripts/validate.py full --skip-hardcodes` → 5/5 gates passed (no `check_hardcodes` section).
-- `.venv/bin/python scripts/validate.py hygiene` still prints `── check_hardcodes ──`.
+- Red: `tests/test_comet_ship_gate.py` — 3 failed, 1 passed. `comet_required` was missing. `validate_web_e2e` still reported missing Comet / S-id parity.
+- Green: the same file — 4 passed.
+- `.venv/bin/python scripts/check_web_e2e.py --root .` → exit 0 (warning only: Comet doc absent).
+- `.venv/bin/python scripts/check_product_traits.py --root .` → exit 0 (Playwright S7 and S6).
 
 ## Red-proof
 
-The new tests went red then green. Before the flag, help omitted `--skip-hardcodes` and `validate.py hygiene --skip-hardcodes` exited 2. After the flag, `tests/test_validate_skip_hardcodes.py` passes (3 tests). The live red command is not re-run here: the gate would execute it against the fixed tree and see exit 0.
+The new tests went red then green. Before the flag, the plugin had no `comet_required` and `validate_web_e2e` failed on the missing Comet doc. After the flag, `tests/test_comet_ship_gate.py` passes (4 tests). The live red command is not re-run here: the gate would execute it against the fixed tree and see exit 0.
+
+green_cmd: `.venv/bin/python -m pytest tests/test_comet_ship_gate.py -q --tb=line`
 
 ## Traceability
 
 | AC | Evidence |
 |----|----------|
-| `--help` lists `--skip-hardcodes` | `tests/test_validate_skip_hardcodes.py::test_validate_help_lists_skip_hardcodes` |
-| Flag skips only the hardcodes gate | `test_skip_hardcodes_omits_hardcode_gate` |
-| Default hygiene still runs hardcodes | `test_default_hygiene_still_runs_hardcodes` |
-| Night argv `full --skip-hardcodes` exits 0 | CLI behavior clause 4 |
+| Flag omitted still fails closed on a missing Comet doc | `tests/test_comet_ship_gate.py::test_comet_required_defaults_fail_closed` |
+| `comet_required: false` allows a missing doc | `test_comet_required_false_allows_missing_doc` |
+| This repo declares the flag and does not restore the doc | `test_repo_plugin_declares_comet_not_required` |
+| Real tree: web e2e + traits pass; property_tests loads without PyYAML | `test_repo_ship_gates_pass_without_comet_doc` |
 
 ## Threat notes
 
-- secrets: `--skip-hardcodes` must not hide a credential. Night shift still runs `check_hardcodes.py` as its own gate. Default `validate.py full` and `hygiene` still run that scan. This diff adds no secret and does not log env values.
-- injection: the flag is `store_true`. It is not interpolated into a shell command. `mode` stays an argparse choice (`full`, `hygiene`, `compliance`).
+- secrets: the flag does not skip hardcodes, secret scanning, or Playwright secret-wall `V2-S6`. It only stops requiring a deleted scenario doc. No mnemonic, seed, or RPC secret is added.
+- injection: `comet_required` is a boolean in the plugin. It is not interpolated into a shell command. Playwright specs stay on disk and still run in smoke.
 
 ## Evidence pack
 
-- pytest: `tests/test_validate_skip_hardcodes.py` 3 passed
-- validate: `.venv/bin/python scripts/validate.py full` passed 6/6; `full --skip-hardcodes` passed 5/5
-- hard_gates: hardcode scan still clean on the working tree when the flag is absent
-- smoke: product UI smoke not re-run; this diff does not change `web/` or `e2e/`
-
-## Cross-review
-
-**Marker:** CROSS-REVIEW
-Blockers: 0. Majors: 0. Nits: 0. Tier A obsolete: 0.
-
-Security: none. The flag is boolean. Default validate still runs the hardcode scan. Night shift runs that scan as its own gate.
-
-Maintainability: none. `tests/test_validate_skip_hardcodes.py` covers help, skip, and the default path.
-
-Domain: none. No mnemonic, seed, wordlist, or lab UI change.
-
-### Obsolete / cleanup (scoped)
-
-| Item | Conf | Verdict | Evidence |
-|------|------|---------|----------|
-| Tier A | — | none | No tracked secret, debug page, or re-export in the diff |
-| Tier B | — | none | Flag matches the harness validator; not a second tool |
-| `scripts/validate.py` | 0.1 | keep | Night shift and the new tests call it |
-| `scripts/validate.py.bak-20261009` | 0.7 | follow-up | Not in this diff. Out of scope — run `/sweep` |
-
-Out of scope for a whole-repo cruft pass — run `/sweep`.
+- pytest: `tests/test_comet_ship_gate.py` 4 passed
+- gates: `check_web_e2e.py` exit 0; `check_product_traits.py` exit 0
+- hard_gates: Comet file stays absent; Playwright S-ids remain the ship evidence
 
 ## Things that look bad but are actually fine
 
-1. `full --skip-hardcodes` reports 5/5 gates and never prints `check_hardcodes`. That is the night-shift split: readiness already ran `check_hardcodes.py` and it passed on its own.
-2. Hygiene still warns `using legacy /opt/second-brain/vault`. That warning predates this flag. Vault schema lint and the dev-log contract still pass.
-3. Pre-existing dirty files outside this hotfix (plugin vault flag, CI, bip32 rename, comet test skips, and others) were not staged.
+1. `check_web_e2e.py` prints a warning that the Comet doc is absent. That is the CEO drop, not a missed file.
+2. Isolation and secret-wall evidence are Playwright titles `V2-S7` and `V2-S6`. They are not a second copy of the deleted doc.
+3. The stdlib plugin parser still reads only the first `property_tests` block. This change leaves a single block so that parser and PyYAML agree.
+
+## Shaping note
+
+The next product feature is a decision. The first roadmap `[OPEN]` row (V2 Sovereign UC stamp) is already in the tree. Teach-A/B/C and the Knots IBD scan need a human pick. This hotfix does not choose one.

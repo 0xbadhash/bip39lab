@@ -32,6 +32,8 @@ smoke:
 web_e2e:
   enabled: true
   auto_detect: true
+  # CEO t238u (b65f451): Comet is not a ship gate. Do not restore the scenario doc.
+  comet_required: false
   base_url: https://bip39.catalyxt.xyz
   comet_doc: docs/E2E_COMET_SCENARIOS.md
   playwright_config: playwright.config.ts
@@ -124,11 +126,6 @@ vault:
   dev_log_rel: 01-Projects/bip39lab/dev-log.md
   mirror_docs: []
 
-property_tests:
-  enabled: true
-  modules:
-    - bip39lab
-
 product_path_prefixes:
   - src/
   - web/
@@ -163,10 +160,12 @@ ship_policy:
 
 product_skills: []
 
-# J14 — BIP-39 mnemonic parse/validate (crypto messy input)
+# J14 — BIP-39 mnemonic parse/validate (crypto messy input). One block:
+# the stdlib plugin parser (no PyYAML in .venv) keeps the first key only.
 property_tests:
   enabled: true
   modules:
+    - bip39lab
     - bip39lab/bip39
     - bip39lab/wordlist
 

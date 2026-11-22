@@ -108,7 +108,7 @@ def _parse_minimal_plugin(text: str) -> dict[str, Any]:
     )
     if wm:
         section = wm.group(1)
-        for key in ("enabled", "strict", "require_s_ids", "auto_detect"):
+        for key in ("enabled", "strict", "require_s_ids", "auto_detect", "comet_required"):
             key_m = re.search(rf"^[ \t]+{key}:\s*(\S+)", section, re.MULTILINE)
             if key_m:
                 raw = key_m.group(1).strip().strip("'\"")
@@ -118,6 +118,10 @@ def _parse_minimal_plugin(text: str) -> dict[str, Any]:
                     we[key] = False
                 else:
                     we[key] = raw
+        for key in ("comet_doc", "playwright_config", "e2e_dir", "base_url"):
+            key_m = re.search(rf"^[ \t]+{key}:\s*(\S+)", section, re.MULTILINE)
+            if key_m:
+                we[key] = key_m.group(1).strip().strip("'\"")
         # surfaces: remainder of web_e2e after "surfaces:" key (avoid mid-block keys)
         surfaces: list[dict[str, Any]] = []
         sm = re.search(r"^[ \t]+surfaces:\s*\n(.*)\Z", section, re.MULTILINE | re.DOTALL)
@@ -172,6 +176,25 @@ def _parse_minimal_plugin(text: str) -> dict[str, Any]:
             we["surfaces"] = []
         if we:
             out["web_e2e"] = we
+
+    # property_tests: first block only (stdlib). PyYAML is not installed in .venv.
+    ptm = re.search(
+        r"^property_tests:\s*\n(.*?)(?=^[a-zA-Z_][\w-]*:|\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if ptm:
+        section = ptm.group(1)
+        block: dict[str, Any] = {}
+        en = re.search(r"^[ \t]+enabled:\s*(\S+)", section, re.MULTILINE)
+        if en:
+            raw = en.group(1).strip().strip("'\"")
+            block["enabled"] = raw.lower() in ("true", "yes", "1")
+        mods = re.findall(r"^[ \t]+-[ \t]+(\S+)\s*$", section, re.MULTILINE)
+        if mods:
+            block["modules"] = [m.strip().strip("'\"") for m in mods]
+        if block:
+            out["property_tests"] = block
 
     # traits: web / web3 / client_secrets (true|false|auto)
     tm = re.search(
