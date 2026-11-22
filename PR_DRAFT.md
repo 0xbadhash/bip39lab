@@ -55,6 +55,27 @@ green_cmd: `.venv/bin/python -m pytest tests/test_comet_ship_gate.py -q --tb=lin
 2. Isolation and secret-wall evidence are Playwright titles `V2-S7` and `V2-S6`. They are not a second copy of the deleted doc.
 3. The stdlib plugin parser still reads only the first `property_tests` block. This change leaves a single block so that parser and PyYAML agree.
 
+## Cross-review
+
+**Marker:** CROSS-REVIEW
+Blockers: 0. Majors: 0. Nits: 0. Tier A obsolete: 0.
+
+Security: none. The flag is a boolean. Playwright and the hardcode scan stay on.
+
+Maintainability: none. One helper plus stdlib parser fields. Tests lock the default and this repo.
+
+Domain: none. No mnemonic, wordlist, derivation, or balance change.
+
+### Obsolete / cleanup (scoped)
+
+| Item | Conf | Verdict | Evidence |
+|------|------|---------|----------|
+| Tier A | — | none | No tracked secret or debug page in the diff |
+| Tier B | — | none | `comet_is_required` is not a second gate tool |
+| Comet doc | 0.2 | keep absent | CEO t238u deleted it; this diff does not restore it |
+
+Out of scope for a whole-repo cruft pass — run `/sweep`.
+
 ## Shaping note
 
 The next product feature is a decision. The first roadmap `[OPEN]` row (V2 Sovereign UC stamp) is already in the tree. Teach-A/B/C and the Knots IBD scan need a human pick. This hotfix does not choose one.

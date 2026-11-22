@@ -2,34 +2,37 @@
 
 **Marker:** CROSS-REVIEW
 **Base:** HEAD~1
-**Head:** HEAD (`fix(validate): accept --skip-hardcodes from night shift`)
+**Head:** HEAD (`fix(gates): treat Comet as optional when CEO t238u says it is not a ship gate`)
 **Secrets:** `check_secrets_diff.py --base HEAD~1 --head HEAD` clean
 
 Blockers: 0. Majors: 0. Nits: 0. Tier A obsolete: 0.
 
 ## Security
 
-None. `--skip-hardcodes` is a boolean. Default `full` and `hygiene` still run `check_hardcodes.py`. The night-shift caller runs that scanner as its own gate before validate. The diff does not read mnemonics, seeds, or env secrets, and it does not build a shell command from the flag.
+None. `comet_required` is a plugin boolean. It does not skip the hardcode scan, secret-diff scan, or Playwright secret-wall evidence. The default stays fail-closed when the flag is omitted. No mnemonic, seed, or shell interpolation was added.
 
 ## Maintainability
 
-None. One branch in `scripts/validate.py`, covered by `tests/test_validate_skip_hardcodes.py` for help text, skip, and the default path.
+None. The waiver is one helper (`comet_is_required` / `category_evidence`) plus the stdlib parser fields the venv needs because PyYAML is absent. `tests/test_comet_ship_gate.py` locks both the default and this repo.
 
 ### Obsolete / cleanup (scoped)
 
 | Item | Conf | Verdict | Evidence |
 |------|------|---------|----------|
-| Tier A | — | none | No tracked secret, debug page, or re-export in the diff |
-| Tier B | — | none | The new flag is the harness shape, not a second validator |
-| `scripts/validate.py` | 0.1 | keep | Night shift and `/pr_review` call it; tests import `validate` |
-| `scripts/validate.py.bak-20261009` | 0.7 | follow-up | Sibling backup, not in this diff. Out of scope — run `/sweep` before deleting |
+| Tier A | — | none | Diff has no tracked secret, debug page, or re-export |
+| Tier B | — | none | `comet_is_required` is the only new branch; tests call it through `validate_web_e2e` |
+| `docs/E2E_COMET_SCENARIOS.md` | 0.2 | keep absent | CEO t238u deleted it. This diff does not restore it. `git ls-files` would not list it |
+| `scripts/web_e2e_contract.py` | 0.1 | keep | `check_web_e2e.py` and hard gates import `validate_web_e2e` |
+| Duplicate `property_tests` key | 0.8 | removed in this diff | Plugin now has one block so the first-key stdlib parser matches the intended modules |
+
+Out of scope for a whole-repo cruft pass — run `/sweep`.
 
 ## Domain
 
-None. This path does not derive seeds, touch wordlists, or change the lab UI. Balance and checksum behavior are unchanged.
+None. No BIP-39 checksum, wordlist, derivation, or balance path changed. Unknown-versus-zero balance behavior is untouched. The lab still does not retain seeds.
 
 ## Things that look bad but are actually fine
 
-1. A large file count (7) is mostly the draft and review artifacts. Product code is the flag and the skip branch.
-2. `full --skip-hardcodes` omits the hardcode section on purpose. Readiness already ran `check_hardcodes.py`.
-3. The product copy of `night_shift_readiness.py` does not pass the flag. The report's source of truth is the agent-harness script, which does. Accepting the flag is what that caller needs.
+1. `check_web_e2e.py` warns that the Comet doc is absent. That warning is the recorded CEO drop.
+2. Trait output names Playwright `S7` and `S6` without a Comet file. Those titles are the ship evidence while the doc stays deleted.
+3. The stdlib parser still keeps only the first `property_tests` block. One block is why that limit is safe.
