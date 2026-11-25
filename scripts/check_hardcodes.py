@@ -125,6 +125,8 @@ URL_HOST_ALLOW = re.compile(
     r"console\.cloud\.google\.com|"
     r"api\.openai\.com|"
     r"api\.wise\.com|"
+    # NVD public API (CVE feed consumers; not secrets)
+    r"([\w.-]+\.)?nist\.gov|"
     r"[\w.-]+\.apihub\.citi\.com|"
     r"sandbox\.apihub\.citi\.com|"
     # SVG / XML public namespaces (not secrets; common in exported JSON)

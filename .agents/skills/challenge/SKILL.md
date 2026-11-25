@@ -23,12 +23,14 @@ Use when the operator says `/challenge` and pastes or points at a proposal.
 
 ```bash
 python3 scripts/challenge.py --proposal path/to/proposal.md
+python3 scripts/challenge.py --proposal path/to/proposal.md --vault /opt/second-brain/vault
 ```
 
 Hermes, or any checkout without the installed script, runs the harness copy:
 
 ```bash
 python3 ~/agent-harness/scripts/challenge.py --proposal path/to/proposal.md --root <product-root>
+python3 ~/agent-harness/scripts/challenge.py --proposal path/to/proposal.md --root <product-root> --vault /opt/second-brain/vault
 ```
 
 3. Exit 2 means both critiques are in `.agents/artifacts/CHALLENGE.md`. Read them. Write the decision yourself: what stayed, what changed, and which critique was rejected. Do not call a third model. Do not treat either model as the winner by default.
@@ -36,9 +38,18 @@ python3 ~/agent-harness/scripts/challenge.py --proposal path/to/proposal.md --ro
 
 ```bash
 python3 scripts/challenge.py --proposal path/to/proposal.md --decision path/to/decision.md
+python3 scripts/challenge.py --proposal path/to/proposal.md --decision path/to/decision.md --vault /opt/second-brain/vault
 ```
 
 Exit 0 writes the same note to `01-Projects/<project_label>/challenges/YYYY-MM-DD-<slug>.md` and a one-line pointer in that project's `decisions.md`.
+
+## Vault must be named up front
+
+`challenge.py` deliberately refuses instead of guessing a host vault — that safety rule is covered by
+`tests/test_challenge.py::test_unset_vault_refuses_instead_of_host_default`. But it only checks the vault
+at filing time, **after** both model rounds are paid for. Always pass `--vault` (or export
+`PRODUCT_VAULT_ROOT`) in the *first* invocation, not just the `--decision` one, or the critiques are
+written to `.agents/artifacts/CHALLENGE.md` and the vault note is lost.
 
 ## Do not
 
@@ -49,4 +60,6 @@ Exit 0 writes the same note to `01-Projects/<project_label>/challenges/YYYY-MM-D
 
 ## Models
 
-GLM is `z-ai-glm-5-3-flash` through `/home/debian/hermes/scripts/ask_glm.py`. Deepseek is `deepseek-v4-flash` through Venice (`https://api.venice.ai/api/v1/chat/completions`, key `VENICE_API_KEY`). Do not call `api.deepseek.com`. Keys stay in the Hermes env and are never printed.
+GLM is `z-ai-glm-5-3-flash` through `/home/debian/hermes/scripts/ask_glm.py`. Deepseek is `deepseek-chat`. Keys stay in the Hermes env and are never printed.
+
+GLM is `z-ai-glm-5-3-flash` via `ask_glm.py` and Deepseek `deepseek-v4-flash` via Venice (`https://api.venice.ai/api/v1/chat/completions`, key `VENICE_API_KEY`). Do not call `api.deepseek.com`.
