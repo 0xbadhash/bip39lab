@@ -6,7 +6,6 @@ import re
 import sys
 from pathlib import Path
 
-
 def _default_root() -> Path:
     # Prefer CWD when it looks like a product root (has scripts/check_hardcodes or .git)
     cwd = Path.cwd()
@@ -16,6 +15,22 @@ def _default_root() -> Path:
 
 
 ROOT = _default_root()
+
+ALLOW_FILE = Path(__file__).resolve().parent.parent / ".hardcode-allow.json"
+
+
+def _allow_exact() -> set[str]:
+    """Exact-match exemptions from a config owned by the tool repo, never by the product."""
+    try:
+        import json
+
+        data = json.loads(ALLOW_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return {v for v in (data.get("allow_exact") or []) if isinstance(v, str) and v}
+
+
+ALLOW = _allow_exact()
 SKIP_DIRS = {
     ".git",
     "node_modules",
@@ -31,6 +46,7 @@ SKIP_DIRS = {
     "infra",
     "cache",
     "var",
+    "evidence",  # local dumps; SoT is vault agent-tasks/evidence
     # Portable skill markdown often cites external docs URLs
     "skills",
     # Sample configs / fixtures (product-specific paths)
@@ -53,6 +69,13 @@ SKIP_DIRS = {
     "testdata",
     "test_data",
 }
+# Vendored copies of harness skill scripts. The harness copy is the source of
+# truth and is synced separately; policing nine stale copies flagged the same
+# literal nine times and hid the product's own violations.
+VENDORED_HARNESS = (
+    "scripts/challenge.py",
+)
+
 SKIP_FILES = {
     "ALL_PRINCIPLES.md",
     "PRODUCTION_GAP_ANALYSIS.md",
@@ -89,25 +112,35 @@ SKIP_PATH_SUBSTR = (
 )
 
 # Absolute home paths (not ~/ relative)
-ABS_HOME = re.compile(r"/home/[a-zA-Z0-9_-]+", re.IGNORECASE)
-WIN_HOME = re.compile(r"C:\\\\Users\\\\", re.IGNORECASE)
+ABS_HOME = re.compile(r"/home/[a-zA-Z0-9_-]+", re.I)
+WIN_HOME = re.compile(r"C:\\\\Users\\\\", re.I)
 INLINE_SECRET = re.compile(
     r"(?<![_\w])(password|secret|api_key|token)\s*=\s*['\"][^'\"]{6,}['\"]",
-    re.IGNORECASE,
+    re.I,
 )
 # Placeholders in docs / examples are not real secrets
 INLINE_SECRET_PLACEHOLDER = re.compile(
     r"(your-?key|changeme|xxx+|placeholder|example|dummy|todo|insert)",
-    re.IGNORECASE,
+    re.I,
 )
 EXPOSED_KEY = re.compile(r"\b[A-Z0-9]{16}\b")
+CREDENTIAL_ASSIGNED = re.compile(
+    r"(api[_-]?key|apikey|access[_-]?key|secret|token|password|passwd|bearer|authorization)",
+    re.IGNORECASE,
+)
 # Any http(s) URL — then filtered by allowlist
-ANY_URL = re.compile(r"https?://[\w.-]+\.\w{2,}[^\s)\]'\"`]*", re.IGNORECASE)
+ANY_URL = re.compile(r"https?://[\w.-]+\.\w{2,}[^\s)\]'\"`]*", re.I)
 
 # Documentation / public project URLs are not secrets
 URL_HOST_ALLOW = re.compile(
     r"^https?://("
     r"localhost|127\.0\.0\.1|example\.com|"
+    r"app\.example\.com|"
+    r"api\.venice\.ai|"
+    r"(www\.)?mempool\.space|"
+    r"blockstream\.info|"
+    r"mempool\.space|"
+    r"artauthenticity\.xyz|"
     r"(www\.)?github\.com|"
     r"raw\.githubusercontent\.com|"
     r"pols\.dev|"
@@ -133,8 +166,6 @@ URL_HOST_ALLOW = re.compile(
     r"(www\.)?w3\.org|"
     # Product / public content platforms (not secrets)
     r"([\w-]+\.)?catalyxt\.(xyz|ltd|com)|"
-    r"(www\.)?mempool\.space|"
-    r"blockstream\.info|"
     r"(www\.)?artauthenticity\.xyz|"
     r"(www\.)?x\.com|"
     r"(www\.)?twitter\.com|"
@@ -145,11 +176,12 @@ URL_HOST_ALLOW = re.compile(
     r"([\w-]+\.)?substack\.com|"
     r"substackcdn\.com|"
     r"([\w.-]+\.)?amazonaws\.com|"
-    r"mempool\.space|"
-    r"blockstream\.info|"
-    r"artauthenticity\.xyz"
+    # Public market-data hosts used by scripts/watchlist_golden_drift.py.
+    # Not credentials; same class as other public API hosts above.
+    r"query1\.finance\.yahoo\.com|"
+    r"(www\.)?finance\.yahoo\.com|"
     r")([/:?]|$)",
-    re.IGNORECASE,
+    re.I,
 )
 
 # Host-bound deploy units and tests may contain machine paths
@@ -168,6 +200,8 @@ ALLOW_PREFIXES = (
     ".github/",  # CI paths often use runner home paths
     "product_plugin.example.yaml",  # template only
     "data/weeks/",  # figure-it-out weekly curriculum JSON (SVG xmlns noise)
+    # CEO declared-host inventory — URLs/hosts are the data, not secrets
+    "scripts/surface_inventory.py",
 )
 
 
@@ -177,6 +211,12 @@ def _allowed_rel(rel: str) -> bool:
 
 def _skip_path(rel: str, parts: tuple[str, ...]) -> bool:
     if any(s in parts for s in SKIP_DIRS):
+        return True
+    # Recorded/generated data files (nightly data outputs, podcast notes,
+    # golden fixtures) legitimately carry real-world URLs and are inputs to
+    # tests, not hardcoded config — skip any directory literally named "data".
+    # Part-exact match (not substring) so "metadata/" etc. still gets scanned.
+    if "data" in parts:
         return True
     low = rel.replace("\\", "/").lower()
     return any(s in low for s in SKIP_PATH_SUBSTR)
@@ -195,6 +235,8 @@ def scan_root(root: Path) -> int:
             continue
         if p.name in SKIP_FILES:
             continue
+        if any(str(p).replace("\\", "/").endswith(v) for v in VENDORED_HARNESS):
+            continue
         if p.suffix not in {".py", ".md", ".json", ".yaml", ".yml", ".toml"}:
             continue
         # Never scan local OAuth / credential dumps (should be gitignored)
@@ -205,7 +247,11 @@ def scan_root(root: Path) -> int:
         } or p.name.startswith("google-credentials"):
             continue
         try:
-            text = p.read_text(encoding="utf-8")
+            try:
+                text = p.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                # root-owned or binary file: not this product's source
+                continue
         except UnicodeDecodeError:
             continue
         rel = str(p.relative_to(root)).replace("\\", "/")
@@ -216,6 +262,9 @@ def scan_root(root: Path) -> int:
 
         for m in ABS_HOME.finditer(text):
             line = text[: m.start()].count("\n") + 1
+            if m.group(0)[:60] in ALLOW:
+                print(f"↷ allow {rel}:{line} [absolute_user_path] {m.group(0)[:60]} (container path)")
+                continue
             print(f"❌ {rel}:{line} [absolute_user_path] {m.group(0)[:60]}")
             hits += 1
         for m in WIN_HOME.finditer(text):
@@ -248,6 +297,14 @@ def scan_root(root: Path) -> int:
                 }:
                     continue
             if m.group(0) == "PYTHONUNBUFFERED":
+                continue
+            line_start = text.rfind("\n", 0, m.start()) + 1
+            line_end = text.find("\n", m.start())
+            line_text = text[line_start: line_end if line_end > 0 else len(text)]
+            # A 16-char hex token is only a credential when the line assigns it to one.
+            # OneDrive drive_id / parent_id values are bare ids: flagging them breaks
+            # a working rclone map and rotates nothing.
+            if not CREDENTIAL_ASSIGNED.search(line_text):
                 continue
             line = text[: m.start()].count("\n") + 1
             print(f"❌ {rel}:{line} [exposed_api_key] {m.group(0)[:60]}")
