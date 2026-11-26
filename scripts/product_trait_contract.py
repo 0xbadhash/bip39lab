@@ -31,6 +31,7 @@ from web_e2e_contract import (
     _PLAYWRIGHT_TEST_TITLE,
     _SCENARIO_ID,
     comet_doc_path,
+    comet_is_required,
     detect_website,
     find_e2e_specs,
 )
@@ -332,6 +333,21 @@ def find_category_s_ids(
     return pw, comet
 
 
+def category_evidence(
+    pw: set[str],
+    comet: set[str],
+    *,
+    comet_required: bool,
+    comet_present: bool,
+) -> set[str]:
+    """Comet+Playwright intersection, or Playwright alone when Comet is not a ship gate."""
+    if comet_present:
+        return pw & comet
+    if not comet_required:
+        return set(pw)
+    return pw & comet
+
+
 def isolation_s_ids(comet_text: str, specs: list[Path]) -> set[str]:
     pw, comet = find_category_s_ids(pattern=ISO_RE, comet_text=comet_text, specs=specs)
     return pw & comet if (pw and comet) else (pw & comet)
@@ -439,8 +455,10 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
     cfg = _as_dict(plugin.get("web_e2e"))
     specs = find_e2e_specs(root, cfg) if traits["web"]["active"] or traits["web3"]["active"] or traits["client_secrets"]["active"] else []
     comet = comet_doc_path(root, cfg)
+    comet_present = comet.is_file()
+    comet_required = comet_is_required(cfg)
     comet_text = ""
-    if comet.is_file():
+    if comet_present:
         try:
             comet_text = comet.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -460,7 +478,12 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
         pw_iso, comet_iso = find_category_s_ids(
             pattern=ISO_RE, comet_text=comet_text, specs=specs
         )
-        both = pw_iso & comet_iso
+        both = category_evidence(
+            pw_iso,
+            comet_iso,
+            comet_required=comet_required,
+            comet_present=comet_present,
+        )
         detail["isolation_pw"] = sorted(pw_iso)
         detail["isolation_comet"] = sorted(comet_iso)
         detail["isolation_both"] = sorted(both)
@@ -473,9 +496,12 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
                 f"reasons={traits['web3']['reasons'][:4]})"
             )
         else:
-            msgs.append(
-                f"ok: web3 isolation S-id(s) in Comet+Playwright: {sorted(both)}"
+            via = (
+                "Playwright"
+                if (not comet_present and not comet_required)
+                else "Comet+Playwright"
             )
+            msgs.append(f"ok: web3 isolation S-id(s) in {via}: {sorted(both)}")
     else:
         msgs.append("ok: web3 trait inactive — isolation stubs not required")
 
@@ -549,7 +575,12 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
         pw_sw, comet_sw = find_category_s_ids(
             pattern=SECRET_WALL_RE, comet_text=comet_text, specs=specs
         )
-        both_sw = pw_sw & comet_sw
+        both_sw = category_evidence(
+            pw_sw,
+            comet_sw,
+            comet_required=comet_required,
+            comet_present=comet_present,
+        )
         detail["secret_wall_both"] = sorted(both_sw)
         if not both_sw:
             msgs.append(
@@ -558,8 +589,13 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
                 f"(pw={sorted(pw_sw) or '∅'} comet={sorted(comet_sw) or '∅'})"
             )
         else:
+            via = (
+                "Playwright"
+                if (not comet_present and not comet_required)
+                else "Comet+Playwright"
+            )
             msgs.append(
-                f"ok: client_secrets secret-wall S-id(s): {sorted(both_sw)}"
+                f"ok: client_secrets secret-wall S-id(s) in {via}: {sorted(both_sw)}"
             )
     else:
         msgs.append("ok: client_secrets trait inactive")

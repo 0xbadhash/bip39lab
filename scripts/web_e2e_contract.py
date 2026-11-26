@@ -212,6 +212,11 @@ def allocate_scenario_ids(surfaces: list[dict[str, Any]]) -> list[dict[str, Any]
     return out
 
 
+def comet_is_required(cfg: dict[str, Any]) -> bool:
+    """Default fail-closed. CEO t238u sets web_e2e.comet_required: false."""
+    return cfg.get("comet_required", True) is not False
+
+
 def comet_doc_path(root: Path, cfg: dict[str, Any]) -> Path:
     if cfg.get("comet_doc"):
         return root / str(cfg["comet_doc"])  # may be missing
@@ -300,12 +305,19 @@ def validate_web_e2e(root: Path, *, strict: bool | None = None) -> dict[str, Any
         cfg.get("comet_doc") or DEFAULT_COMET
     )
     comet_text = ""
+    comet_required = comet_is_required(cfg)
     if not comet.is_file():
-        result["pass"] = False
-        result["violations"].append(
-            f"missing Comet/E2E scenario doc: {result['comet_doc']} "
-            "(required for website/app products — scaffold_web_e2e.py or write docs/E2E_COMET_SCENARIOS.md)"
-        )
+        if comet_required:
+            result["pass"] = False
+            result["violations"].append(
+                f"missing Comet/E2E scenario doc: {result['comet_doc']} "
+                "(required for website/app products — scaffold_web_e2e.py or write docs/E2E_COMET_SCENARIOS.md)"
+            )
+        else:
+            result["warnings"].append(
+                f"Comet doc absent ({result['comet_doc']}); "
+                "web_e2e.comet_required is false — Playwright is the ship gate"
+            )
     else:
         comet_text = comet.read_text(encoding="utf-8", errors="replace")
         low = comet_text.lower()
@@ -408,12 +420,6 @@ def validate_web_e2e(root: Path, *, strict: bool | None = None) -> dict[str, Any
             result["violations"].append(msg)
         else:
             result["warnings"].append(msg)
-
-    if not (root / "docs" / "FEATURE_MAP.md").is_file():
-        result["warnings"].append(
-            "FEATURE_MAP.md missing. FIX: python3 scripts/web_feature_map.py "
-            "--root . --out docs/FEATURE_MAP.md"
-        )
 
     return result
 
