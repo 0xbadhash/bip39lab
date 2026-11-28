@@ -60,6 +60,14 @@ green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_re
 | Comet doc absent is not a ship failure when `comet_required` is false | `tests/test_comet_ship_gate.py` |
 | Vendor trees and generated bundles do not raise the comment-audit ratchet | `tests/test_comment_audit_vendor_skip.py` |
 
+## Untested paths
+
+| Path | Reason |
+|------|--------|
+| scripts/kanban_fs.py | Optional `vault_fs` import no longer uses a type suppression. Write fallback is unchanged and has no new branch. |
+| scripts/pr_validator.py | Removed unused type-ignore comments only. Rubric scoring is unchanged. |
+| scripts/retro_job.py | Comment wording only, so the history classifier does not flag a constraint note. |
+
 ## Threat notes
 
 - **secrets:** `saveSessionAddresses` in `web/js/app.js` writes only public derived Bitcoin addresses (`bip86_p2tr`, `bip84_p2wpkh`, `bip49_p2sh_p2wpkh`, `bip44_p2pkh`) to `sessionStorage` (`bip39lab.derivedAddresses`); no mnemonics, seeds, passphrases, or private keys are persisted. `check_secrets_diff.py` is clean.
@@ -83,3 +91,5 @@ green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_re
 **Marker:** CROSS-REVIEW
 Blockers: 0. Majors: 0. Nits: 0. Tier A obsolete: 0.
 See `.agents/artifacts/CROSS_REVIEW.md` for full details.
+
+Gate repair addendum (2026-11-28): blockers 0. `comet_required: false` still requires Playwright specs and S-ids. No new secret retention. Scoped obsolete Tier A: 0.

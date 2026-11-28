@@ -26,6 +26,27 @@
 - **Domain Specialist:** none — `_fetch_esplora_style` in `src/bip39lab/balance.py` returns `BalanceResult("unknown", None, ...)` on malformed JSON rather than zero; `parse_path` enforces BIP-32 index `< HARDENED` (`0x80000000`); `inspectPsbt` implements BIP-174 CompactSize (`<0xfd`, `0xfd`, `0xfe`, `0xff`) and rejects truncated maps; `slip39-app.js` preserves empty combine passphrases so wrong-passphrase mismatch is detected.
 - **Process lens:** `session_context.py --json` reports `phase=approved`, `git_dirty=true` (working tree has modified `QA_CAMPAIGN_INVENTORY.md` and `QA_CAMPAIGN_REPORT.md` from the QA campaign), `remote_sync=no_upstream`. No repeated gate failures in this diff.
 
+## Gate repair addendum (2026-11-28)
+
+- **Base / Head:** `master`..`HEAD` after `fix(gates): honor comet_required false and clear validate`
+- **Secrets scan:** clean (`check_secrets_diff.py --base master --head HEAD`)
+- **Blocker count:** 0
+- **Security Guru:** none. The Comet opt-out does not send mnemonics, seeds, or keys. Balance failure stays `unknown`. Type-ignore removal does not change derivation.
+- **Maintainability Expert:** none as a blocker. `_vault_fn` is copied in `kanban_fs.py` and `kanban_ensure_spec.py` (follow-up, not a ship blocker).
+
+  ### Obsolete / cleanup (scoped)
+
+  **Scope:** gate-repair paths (`web_e2e_contract.py`, `product_trait_contract.py`, `check_comment_audit.py`, optional-import helpers)
+  **Protocol:** `.agents/policy/OBSOLETE_CLEANUP_SCAN.md`
+
+  - **Tier A:** 0
+  - **Tier B:** 0
+  - **Tier C:** duplicated `_vault_fn` kept so each script still imports alone. Confidence 0.7. Evidence: both helpers are the same eight lines.
+  - **Whole-repo cruft:** out of scope — run `/sweep`
+
+- **Domain Specialist:** none. ROADMAP t238u: a missing Comet doc is not a hard failure when `comet_required` is false. Isolation uses Playwright `V2-S7` and secret-wall uses Playwright `V2-S6` when the doc is absent. Default (flag omitted) still fails closed. Covered by `tests/test_comet_ship_gate.py`.
+- **Process lens:** one session, gates re-run after the comment-audit and path-test fixes. No lost product decision. Open roadmap items were not implemented (no operator for `/spec` grill).
+
 ## §9 Intentional oddities (looks bad but fine)
 
 1. `eval(fs.readFileSync(...))` in `tests/test_qa_regressions.py` and `tests/test_shamir.py` — test-only Node harness loading local IIFE browser bundles (`web/js/bip39lab.bundle.js`, `web/js/shamir-core.js`) to assert browser-bundle behavior in pytest; never run on untrusted input or in production.

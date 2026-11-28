@@ -33,7 +33,7 @@
 ✅ CODE-REVIEW DONE  p0=0  follow_ups=0
 NEXT_SKILL=/cross_review
 
-## Gate repair (night-shift TODO, 2026-11-28)
+## Gate repair (2026-11-28)
 
 - **Command / Base / Head:** `/code_review` · working tree on `fix/qa-campaign-2026-11-28` before the gate-repair commit
 - **Secrets scan:** no new credentials; `check_secrets_diff` run on `master...HEAD` after the commit
