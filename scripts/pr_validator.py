@@ -126,7 +126,7 @@ def score(
 
     # Hard gates pack (fail closed)
     try:
-        from hard_gates import evaluate as _hg_eval  # type: ignore
+        from hard_gates import evaluate as _hg_eval
 
         hg = _hg_eval(
             ROOT,
@@ -147,7 +147,7 @@ def score(
 
     # Soft cross_review
     try:
-        from cross_review_gate import evaluate as _xrev_eval  # type: ignore
+        from cross_review_gate import evaluate as _xrev_eval
 
         xrev = _xrev_eval(diff, pr_draft)
         if xrev.get("soft_warn") or xrev.get("message"):
@@ -213,13 +213,13 @@ def main() -> int:
 
     if args.strict_cross_review:
         try:
-            from cross_review_gate import evaluate as _xrev_eval  # type: ignore
+            from cross_review_gate import evaluate as _xrev_eval
 
             xrev = _xrev_eval(args.diff, Path(args.pr_draft))
             if xrev.get("soft_warn"):
                 print("❌ strict cross_review gate failed")
                 if args.update_pipeline:
-                    import pipeline_state  # type: ignore
+                    import pipeline_state
 
                     pipeline_state.set_phase("blocked", score=result["score"])
                     print(f"✅ pipeline → blocked (score {result['score']})")
@@ -228,7 +228,7 @@ def main() -> int:
             print(f"⚠️ strict cross_review check error: {e}")
 
     if args.update_pipeline:
-        import pipeline_state  # type: ignore
+        import pipeline_state
 
         phase = "approved" if result["score"] >= 95 else "blocked"
         pipeline_state.set_phase(phase, score=result["score"])

@@ -1,6 +1,9 @@
 # PR Draft — QA Campaign Bug Fixes (QA-01 through QA-07)
 
 **Spec waiver:** hotfix
+**Door:** two-way
+**Surface:** internal
+**Feature flag:** not-applicable (gate repair; `web_e2e.comet_required` stays false)
 
 edit_guard: allow_test_edits
 
@@ -32,7 +35,8 @@ Each bug caused silent data corruption, false-positive passphrase/PSBT validatio
 - Playwright targeted E2E: `npx playwright test -g "S16 send addresses|S60c manual combine with empty passphrase"` → `2 passed (22.2s)`
 - E2E smoke: `.venv/bin/python scripts/run_e2e_smoke.py` → `exit 0`
 - Lint & typecheck: `.venv/bin/python -m ruff check src tests` (clean) and `.venv/bin/python -m mypy src/bip39lab --ignore-missing-imports` (clean, 14 files)
-- `product_smoke.py --root .`: `smoke:e2e` exit 0; `smoke:unit` exit 1 due to 2 pre-existing failures in `tests/test_comet_ship_gate.py` from `master` commit `5ea6433` (264 passed, 2 failed, 1 skipped).
+- `product_smoke.py --root .`: `smoke:unit` exit 0 and `smoke:e2e` exit 0. Comet gate tests pass when `web_e2e.comet_required` is false and `docs/E2E_COMET_SCENARIOS.md` is absent.
+- `validate.py full`: 9/9 gates passed (type ignores, repo hygiene, comment audit, pytest).
 
 ## Merge Danger
 
@@ -53,6 +57,8 @@ green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_re
 | QA-05: `inspectPsbt` decodes `0xfe`/`0xff` CompactSize and fails closed on truncated PSBTs | `tests/test_qa_regressions.py` |
 | QA-06: `_fetch_esplora_style` returns `unknown` on non-dict JSON | `tests/test_balance.py` |
 | QA-07: `parse_path` rejects non-leading `m/`, negative, and `>= HARDENED` indices | `tests/test_qa_regressions.py` |
+| Comet doc absent is not a ship failure when `comet_required` is false | `tests/test_comet_ship_gate.py` |
+| Vendor trees and generated bundles do not raise the comment-audit ratchet | `tests/test_comment_audit_vendor_skip.py` |
 
 ## Threat notes
 

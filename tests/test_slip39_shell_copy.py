@@ -48,7 +48,7 @@ def test_slip39_keeps_six_nav():
     html = (ROOT / "web/slip39.html").read_text(encoding="utf-8")
     import re
 
-    # class may include "active" and/or trailing spaces from template
+    # CSS class may include "active" and/or trailing spaces from template
     nav_items = re.findall(r'class="nav-item[^"]*"', html)
     assert len(nav_items) == 6
     assert 'data-nav="slip39"' not in html  # deep-link only, no 7th top-level nav

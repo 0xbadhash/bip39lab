@@ -149,7 +149,7 @@ test.describe("Lab shell & chrome", () => {
     await expect(page.locator("#overlayGenerate")).toContainText(/Nothing leaves this browser tab/i);
     await expect(page.locator("#overlayGenerate .lab-overlay-ok")).toHaveCount(0);
     await page.locator("#btnGenerate").click();
-    // 0.16.35 (ca49d27): Generate no longer auto-derives (S1 asserts table hidden until Validate & derive).
+    // Generate does not auto-derive (S1 asserts the table stays hidden until Validate & derive).
     await page.locator("#btnDerive").click();
     await waitForTableRows(page, 5);
     const mnemonic = await page.locator("#mnemonic").inputValue();
@@ -491,7 +491,7 @@ test.describe("Lab Tools panel", () => {
     await expect(page.locator("#pathPlayTable")).toBeVisible();
     await expect(page.locator("#pathCellPurpose")).toContainText(/'/);
     await expect(page.locator("#pathPlayHelp")).toContainText(/plain words|seed|address/i);
-    // 0.16.35 (ca49d27) removed "Open Lab path controls" (#btnPathToLab) by design; S174 asserts it is gone.
+    // #btnPathToLab is absent by design; S174 asserts the control count is zero.
     await expect(page.locator("#btnPathToLab")).toHaveCount(0);
     await page.locator('.nav-item[data-nav="lab"]').click();
     await expect(page.locator("#panel-lab")).toBeVisible();

@@ -267,9 +267,13 @@ def find_e2e_specs(root: Path, cfg: dict[str, Any]) -> list[Path]:
 def validate_web_e2e(root: Path, *, strict: bool | None = None) -> dict[str, Any]:
     """Validate mandatory web/app E2E contract.
 
-    When ``has_website`` is true, fail closed unless Playwright, Comet doc,
+    When ``has_website`` is true, fail closed unless Playwright, the Comet doc,
     plugin surfaces, and smoke e2e are present. Set ``web_e2e.strict: false``
     in the product plugin only for temporary migration (not recommended).
+
+    ``web_e2e.comet_required: false`` allows a missing Comet doc. Playwright
+    config, specs, and S-ids stay required. The default (flag omitted) still
+    fails closed when the doc is absent.
 
     ``strict`` argument overrides plugin ``web_e2e.strict`` (default True).
     """
@@ -300,12 +304,19 @@ def validate_web_e2e(root: Path, *, strict: bool | None = None) -> dict[str, Any
         cfg.get("comet_doc") or DEFAULT_COMET
     )
     comet_text = ""
+    comet_optional = cfg.get("comet_required") is False
     if not comet.is_file():
-        result["pass"] = False
-        result["violations"].append(
-            f"missing Comet/E2E scenario doc: {result['comet_doc']} "
-            "(required for website/app products — scaffold_web_e2e.py or write docs/E2E_COMET_SCENARIOS.md)"
-        )
+        if comet_optional:
+            result["warnings"].append(
+                f"Comet/E2E scenario doc absent ({result['comet_doc']}); "
+                "web_e2e.comet_required is false — Playwright remains the gate"
+            )
+        else:
+            result["pass"] = False
+            result["violations"].append(
+                f"missing Comet/E2E scenario doc: {result['comet_doc']} "
+                "(required for website/app products — scaffold_web_e2e.py or write docs/E2E_COMET_SCENARIOS.md)"
+            )
     else:
         comet_text = comet.read_text(encoding="utf-8", errors="replace")
         low = comet_text.lower()

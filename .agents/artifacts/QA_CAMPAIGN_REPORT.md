@@ -16,7 +16,7 @@
 
 ## Confirmed Bugs (7)
 
-### QA-01 — High: `saveSessionAddresses` deletes instead of saving `bip39lab.derivedAddresses`
+### QA-01 — High: `saveSessionAddresses` deletes `bip39lab.derivedAddresses` and does not save it
 - **Location**: `web/js/app.js:927-949` (`saveSessionAddresses`), called from `sendToNetwork()` (`web/js/app.js:1768-1773`)
 - **Root Cause**: `saveSessionAddresses(result)` collects deduplicated addresses into `addrs`, then executes `sessionStorage.removeItem("bip39lab.derivedAddresses")` instead of `sessionStorage.setItem("bip39lab.derivedAddresses", JSON.stringify(addrs))`. Meanwhile `web/js/network-api.mjs:206-216` (`loadSessionAddresses`) and `web/js/network-app.js:210-231` (`loadFromLab`) read `bip39lab.derivedAddresses` from `sessionStorage`.
 - **Reproduction**: Ran `npx playwright test -g "S16 send addresses"` (`e2e/lab.spec.ts:453`). Failed at line 464: `expect(addrs).toMatch(/tb1|bc1/i)` received `""`.

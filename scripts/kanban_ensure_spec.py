@@ -31,15 +31,24 @@ ROOT = SCRIPTS.parent
 sys.path.insert(0, str(SCRIPTS))
 
 try:
-    from kanban_schema import (  # type: ignore[import-not-found]
+    from kanban_schema import (
         KanbanCard,
         parse_board,
         render_board,
     )
 except ImportError:  # pragma: no cover — schema lives in second-brain product
-    KanbanCard = Any  # type: ignore[misc,assignment]
-    parse_board = None  # type: ignore[assignment]
-    render_board = None  # type: ignore[assignment]
+    KanbanCard = Any
+    parse_board = None
+    render_board = None
+
+
+def _vault_fn(name: str) -> Any:
+    """Return ``vault_fs.<name>`` when that module is installed; else None."""
+    try:
+        module = __import__("vault_fs", fromlist=[name])
+    except ImportError:
+        return None
+    return getattr(module, name, None)
 
 PREFERRED_LANES = ["Backlog", "Spec", "Doing", "Blocked", "Done", "Archive"]
 SPEC_LANE = "Spec"
@@ -89,11 +98,8 @@ def _slug(title: str, card_id: str) -> str:
 
 
 def _write(path: Path, text: str) -> None:
-    try:
-        from vault_fs import write_text as _vault_write  # type: ignore
-    except ImportError:
-        _vault_write = None  # type: ignore
-    if _vault_write is not None:
+    _vault_write = _vault_fn("write_text")
+    if callable(_vault_write):
         _vault_write(path, text)
         return
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -953,7 +953,7 @@
   }
 
   function showTab(name) {
-    // about → glossary (merged option B); balance panel removed → Network for live balances + CLI notes
+    // about → glossary (merged option B); balance panel lives on Network for live balances + CLI notes
     if (name === "about") name = "glossary";
     if (name === "balance") {
       window.location.href = "network.html#netCardBal";

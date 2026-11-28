@@ -55,6 +55,33 @@ TODO_RE = re.compile(r"\bTODO\b")
 TODO_OK_RE = re.compile(r"TODO\s*(?:\([^)]*\)|:\s*(?:#|https?://)|#\s*\d+)")
 COMMENT_RE = re.compile(r"^\s*(?:#|//|/\*|\*)\s?(.*)$")
 SOURCE_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".sh"}
+# Vendor and generated trees are not product comments. A missing baseline is an
+# empty floor, so scanning them fails validate.py full on every install.
+SKIP_DIR_NAMES = {
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".mypy_cache",
+    "playwright-report",
+    "test-results",
+    "dist",
+    "coverage",
+    ".pytest_cache",
+}
+
+
+def _iter_source_files(root: Path):
+    """Yield product source files, skipping vendor dirs and generated bundles."""
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        if any(part in SKIP_DIR_NAMES for part in path.parts):
+            continue
+        if path.name.endswith(".bundle.js"):
+            continue
+        yield path
 
 
 def classify_comment(line: str) -> str | None:
@@ -239,14 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         targets = (
             [root / p for p in args.path]
             if args.path
-            else [
-                p
-                for p in root.rglob("*")
-                if p.suffix.lower() in SOURCE_SUFFIXES
-                and ".venv" not in p.parts
-                and ".git" not in p.parts
-                and "__pycache__" not in p.parts
-            ]
+            else list(_iter_source_files(root))
         )
         comments, code, ratio = ratio_report(root, targets)
         print(
@@ -267,14 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"comment audit: {len(findings)} finding(s)")
         return 1 if args.strict else 0
 
-    paths = [
-        p
-        for p in root.rglob("*")
-        if p.suffix.lower() in SOURCE_SUFFIXES
-        and ".venv" not in p.parts
-        and ".git" not in p.parts
-        and "__pycache__" not in p.parts
-    ]
+    paths = list(_iter_source_files(root))
     rows = _finding_rows(root, paths)
     counts = _count_keys(rows)
 
