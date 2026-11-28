@@ -1,59 +1,55 @@
-# QA-CAMPAIGN-INVENTORY
+<!-- QA-CAMPAIGN-INVENTORY -->
+# QA Campaign Inventory — bip39lab
 
-**Marker:** QA-CAMPAIGN-INVENTORY  
-**Date:** 2026-09-13  
-**Product:** bip39lab v0.16.88 / V2 chip 0.17.137-v2  
-**Host:** bip39.catalyxt.xyz (nginx from this tree)  
-**Phase:** init (QA does not advance FSM)
+- **Repo**: `/home/debian/bip39lab`
+- **Plugin**: `.agents/product_plugin.yaml` (`product_id: bip39lab`, `languages: [python, typescript]`, `test_runners: [pytest, playwright]`)
+- **Mode**: Read-only on source code; artifacts only (`QA_CAMPAIGN_INVENTORY.md`, `QA_CAMPAIGN_REPORT.md`).
 
-## Baseline
+## Surface & Module Inventory
 
-| Suite | Result |
-|-------|--------|
-| pytest | 240 passed (pre-fix) → 242 after new asserts |
-| Playwright / comet | **deferred** (campaign did not bump VERSION; Boss gates Bob) |
-| Held PASSes 2026-09-02 QA-1…14 | **not reopened** (no new FAIL evidence) |
+### Python Package (`src/bip39lab/`)
+| File | Lines | Role |
+|---|---:|---|
+| `src/bip39lab/__init__.py` | 14 | Package exports |
+| `src/bip39lab/__main__.py` | 3 | `python -m bip39lab` entrypoint |
+| `src/bip39lab/wordlist.py` | 40 | Vendored BIP-39 English wordlist + SHA-256 integrity check |
+| `src/bip39lab/bip39.py` | 87 | Mnemonic generation, validation, PBKDF2-HMAC-SHA512 seed |
+| `src/bip39lab/secp256k1.py` | 71 | Minimal non-constant-time secp256k1 point ops |
+| `src/bip39lab/bip32.py` | 55 | BIP-32 private CKD and path parsing |
+| `src/bip39lab/address.py` | 98 | Base58Check, Bech32, P2PKH, P2SH-P2WPKH, P2WPKH |
+| `src/bip39lab/derive.py` | 64 | BIP44 / BIP49 / BIP84 address derivation |
+| `src/bip39lab/balance.py` | 239 | Address-only balance lookup (Esplora REST + bitcoind/knots JSON-RPC) |
+| `src/bip39lab/cli.py` | 144 | CLI (`generate`, `validate`, `derive`, `balance`) |
+| `src/bip39lab/entropy_ui.py` | 90 | Pedagogical ENT & passphrase strength estimator |
+| `src/bip39lab/shamir.py` | 199 | Educational GF(256) Shamir secret sharing |
+| `src/bip39lab/slip39_lab.py` | 119 | Offline wrap around `shamir-mnemonic` (SLIP-39) |
+| `src/bip39lab/seed_scan.py` | 225 | Ops-only random-seed UTXO scan via `scantxoutset` |
 
-## Tally
+### Static Web App (`web/`)
+| File | Lines | Role |
+|---|---:|---|
+| `web/index.html` | — | Main Lab / Tools / Glossary shell (CSP offline) |
+| `web/multisig.html` | — | Multisig M-of-N lab (CSP offline) |
+| `web/shamir.html` | — | Educational GF(256) Shamir lab (CSP offline) |
+| `web/slip39.html` | — | SLIP-39 lab (CSP offline) |
+| `web/network.html` | — | Opt-in public mempool/balance lookup (CSP mempool) |
+| `web/v2/index.html` | — | V2 use-case tracks |
+| `web/js/build-entry.mjs` | 558 | Bundle entry (`bip39lab.bundle.js`): `@scure/bip39`, `@scure/bip32`, `@noble/curves`, PSBT/descriptors/QR |
+| `web/js/app.js` | 2223 | Main Lab/Tools/Glossary UI controller |
+| `web/js/shamir-core.js` | 213 | Browser GF(256) Shamir core |
+| `web/js/shamir-app.js` | 483 | Shamir page UI controller |
+| `web/js/slip39-entry.mjs` | 103 | Bundle entry (`slip39.bundle.js`) wrapping `slip39` |
+| `web/js/slip39-app.js` | 268 | SLIP-39 page UI controller |
+| `web/js/multisig-core.mjs` | 409 | Multisig P2SH/P2WSH script & demo cosigner builder |
+| `web/js/multisig-app.js` | 465 | Multisig page UI controller |
+| `web/js/network-api.mjs` | 370 | Mempool REST client, parsers, session address bridge |
+| `web/js/network-app.js` | 419 | Network page UI controller |
+| `web/js/crypto-core.js` | 461 | Legacy non-bundled crypto fallback |
+| `web/v2/js/v2-app.js` | 11039 | V2 tracks UI controller |
 
-| Metric | Count |
-|--------|-------|
-| found | 4 (this wave) + 14 held closed |
-| fixed | 4 this wave |
-| residual | 0 product defects in this wave; ops: uncommitted help-tip CSS already served live |
-| stop reason | **exhausted** (static lab; not ≥200 unique defects) |
-
-## Category matrix
-
-| # | Category | Status |
-|---|----------|--------|
-| 1 Unit | pytest 242 |
-| 2 Integration | N/A — no DB/API product |
-| 3 E2E | deferred (no VERSION bump) |
-| 4 Contract | web_e2e S-ids unchanged |
-| 5–8 Stress/chaos/concurrency | out_of_scope static files |
-| 9 Security | copy/addr/tip HTML escape |
-| 10 Edge | help-tip wrap CSS (unit assert) |
-| 11 Regression | tests/test_qa_v2_hardening.py |
-| 12 Compatibility | runbook/roadmap stamp 0.16.88 |
-| 13 Observability | N/A |
-| 14 Resource leak | out_of_scope |
-
-## Bug table (2026-09-13 wave only)
-
-| ID | Category | Severity | Root cause | Fix |
-|----|----------|----------|------------|-----|
-| QA-2026-09-13-1 | Security | P2 | `copyQrRowHtml` put label/value in innerHTML; only attrs used `attrEsc` | `escapeHtml(label/value)` |
-| QA-2026-09-13-2 | Security | P2 | `addrHtml` wrote `addr` into `.addr-text` unescaped | `escapeHtml(addr)` |
-| QA-2026-09-13-3 | Security | P3 | `termI`/`inlineI` interpolated glossary title/short/body without escape | `attrEsc` + `escapeHtml` |
-| QA-2026-09-13-4 | Compatibility | P3 | RELEASE_RUNBOOK / ROADMAP still 0.16.87 after 0.16.88 ship | stamp 0.16.88 |
-
-## Held closed (2026-09-02)
-
-QA-2026-09-02-1 … 14 remain PASS. No reopen.
-
-## Out of scope this wave
-
-- Full Playwright wall (E2E deferred).
-- UC19 P3 live mempool, Sign, Imagine, leftover `scripts/*.py` uncommitted.
-- Help-tip 1.25rem glyph: already in working tree + live CSS; unit-locked this campaign; E2E S186/V2-S1 exercised earlier, not re-run as campaign E2E.
+## Baseline Gates Executed
+- `.venv/bin/python -m pytest -q --timeout=60 --timeout-method=thread`: **255 passed, 1 skipped in 31.17s** (exit 0)
+- `.venv/bin/python scripts/run_e2e_smoke.py`: **3 passed (1.1m)** (`S0 smoke load`, `S0b theme`, `S0c keyboard`; exit 0)
+- `.venv/bin/python scripts/check_hardcodes.py`: **✅ no hardcodes** (exit 0)
+- `.venv/bin/ruff check src tests`: **All checks passed!** (exit 0)
+- `.venv/bin/mypy src`: **Success: no issues found in 14 source files** (exit 0)
