@@ -1,9 +1,9 @@
 {
   "card_id": null,
   "note": "init after v0.16.78 docs sync",
-  "phase": "approved",
-  "score": 100,
+  "phase": "blocked",
+  "score": 35,
   "spec_id": "",
-  "task": "comet-not-ship-gate",
+  "task": "qa-campaign-2026-11-28",
   "waiver": "hotfix"
 }
