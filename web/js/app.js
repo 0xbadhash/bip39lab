@@ -938,7 +938,11 @@
         });
       });
       try {
-        sessionStorage.removeItem("bip39lab.derivedAddresses");
+        if (addrs.length) {
+          sessionStorage.setItem("bip39lab.derivedAddresses", JSON.stringify(addrs));
+        } else {
+          sessionStorage.removeItem("bip39lab.derivedAddresses");
+        }
       } catch (e2) {
         /* memory only */
       }

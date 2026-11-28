@@ -247,6 +247,34 @@ function descriptorsFromWatchOnly(wo, network) {
  * Educational PSBT inspector — no signing.
  * @returns {{ status: 'ok'|'error', magic?: string, globalKeys?: number, inputCount?: number, outputCount?: number, detail: string }}
  */
+function readCompactSize(bytes, offset) {
+  if (offset >= bytes.length) return null;
+  const first = bytes[offset++];
+  if (first < 0xfd) return { value: first, next: offset };
+  if (first === 0xfd) {
+    if (offset + 2 > bytes.length) return null;
+    const value = bytes[offset] | (bytes[offset + 1] << 8);
+    return { value, next: offset + 2 };
+  }
+  if (first === 0xfe) {
+    if (offset + 4 > bytes.length) return null;
+    const value =
+      (bytes[offset] |
+        (bytes[offset + 1] << 8) |
+        (bytes[offset + 2] << 16) |
+        (bytes[offset + 3] << 24)) >>>
+      0;
+    return { value, next: offset + 4 };
+  }
+  if (offset + 8 > bytes.length) return null;
+  let value = 0;
+  for (let b = 7; b >= 0; b--) {
+    value = value * 256 + bytes[offset + b];
+  }
+  if (!Number.isSafeInteger(value)) return null;
+  return { value, next: offset + 8 };
+}
+
 function inspectPsbt(input) {
   try {
     const raw = String(input || "").trim();
@@ -285,25 +313,23 @@ function inspectPsbt(input) {
         continue;
       }
       // compact size key length
-      let keyLen = bytes[i++];
-      if (keyLen === 0xfd) {
-        if (i + 2 > bytes.length) break;
-        keyLen = bytes[i] | (bytes[i + 1] << 8);
-        i += 2;
-      }
-      const keyType = keyLen > 0 && i < bytes.length ? bytes[i] : 0;
+      const keyCs = readCompactSize(bytes, i);
+      if (!keyCs) return { status: "error", detail: "truncated PSBT" };
+      const keyLen = keyCs.value;
+      i = keyCs.next;
+      if (i + keyLen > bytes.length) return { status: "error", detail: "truncated PSBT" };
+      const keyType = keyLen > 0 ? bytes[i] : 0;
       if (keyType === 0x02 && maps >= 1) partialSigs += 1;
       i += keyLen;
-      if (i >= bytes.length) break;
-      let valLen = bytes[i++];
-      if (valLen === 0xfd) {
-        if (i + 2 > bytes.length) break;
-        valLen = bytes[i] | (bytes[i + 1] << 8);
-        i += 2;
-      }
+      const valCs = readCompactSize(bytes, i);
+      if (!valCs) return { status: "error", detail: "truncated PSBT" };
+      const valLen = valCs.value;
+      i = valCs.next;
+      if (i + valLen > bytes.length) return { status: "error", detail: "truncated PSBT" };
       i += valLen;
       keysInMap++;
     }
+    if (keysInMap > 0) return { status: "error", detail: "truncated PSBT" };
     // BIP174: maps = 1 global + inputs + outputs; we cannot split without unsigned_tx —
     // report map count as educational signal
     return {

@@ -192,3 +192,28 @@ def test_mempool_http_failure_unknown():
     r = get_address_balance(ADDR, backend="mempool", acknowledge_leak=True, opener=boom)
     assert r.status == "unknown"
     assert r.satoshis is None
+
+
+def test_esplora_non_dict_json_returns_unknown():
+    for payload in (b"[]", b"null", b"123", b'{"chain_stats": []}'):
+        class Resp:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        r = get_address_balance(
+            ADDR,
+            backend="mempool",
+            acknowledge_leak=True,
+            opener=lambda *_a, _body=payload, **_k: Resp(_body),
+        )
+        assert r.status == "unknown"
+        assert r.satoshis is None

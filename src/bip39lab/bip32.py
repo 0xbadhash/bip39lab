@@ -42,13 +42,24 @@ def derive_path(seed: bytes, path: list[int]) -> int:
 
 def parse_path(path: str) -> list[int]:
     """Parse m/44'/0'/0'/0/0 style paths."""
-    s = path.strip().replace("m/", "").replace("M/", "")
-    if not s or s == "m":
+    s = path.strip()
+    if s in ("", "m", "M"):
         return []
+    if s.startswith(("m/", "M/")):
+        s = s[2:]
+    elif "/" not in s and not s[0].isdigit():
+        raise ValueError(f"invalid BIP-32 path: {path!r}")
     out: list[int] = []
     for part in s.split("/"):
+        if not part:
+            raise ValueError(f"empty path component in {path!r}")
         hardened = part.endswith(("'", "h"))
-        num = int(part[:-1] if hardened else part)
+        raw_num = part[:-1] if hardened else part
+        if not raw_num.isdigit():
+            raise ValueError(f"invalid path component {part!r} in {path!r}")
+        num = int(raw_num)
+        if num < 0 or num >= HARDENED:
+            raise ValueError(f"path index out of range in {path!r}: {num}")
         if hardened:
             num |= HARDENED
         out.append(num)

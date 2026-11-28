@@ -108,4 +108,21 @@ test.describe("SLIP-39 lab", () => {
     const recovered = (await page.locator("#s39Recovered").innerText()).trim();
     expect(recovered.toLowerCase()).not.toBe(expected.trim().toLowerCase());
   });
+
+  test("S60c manual combine with empty passphrase after non-empty split mismatches", async ({
+    page,
+  }) => {
+    await page.goto("/slip39.html");
+    await page.locator("#btnS39Gen").click();
+    await page.locator("#s39Passphrase").fill("correct");
+    await page.locator("#s39Preset").selectOption("2of3");
+    await page.locator("#btnS39Split").click();
+    await expect(page.locator("#s39Status")).toContainText(/Split OK/i);
+    await page.locator("#s39PassphraseCombine").fill("");
+    await page.locator("#btnS39Combine").click();
+    await expect(page.locator("#s39CombineStatus")).toHaveClass(/err/);
+    await expect(page.locator("#s39CombineStatus")).toContainText(
+      /Mismatch|wrong passphrase|does not match/i
+    );
+  });
 });

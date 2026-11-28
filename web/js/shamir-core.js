@@ -90,7 +90,9 @@
 
   function fromHex(hex) {
     hex = String(hex || "").replace(/\s+/g, "");
+    if (!hex) throw new Error("empty hex");
     if (hex.length % 2) throw new Error("odd hex length");
+    if (!/^[0-9a-fA-F]+$/.test(hex)) throw new Error("invalid hex");
     var out = new Uint8Array(hex.length / 2);
     for (var i = 0; i < out.length; i++) {
       out[i] = parseInt(hex.substr(i * 2, 2), 16);
@@ -150,11 +152,26 @@
     if (!shares || !shares.length) throw new Error("need shares to combine");
     if (shares.length < MIN_M) throw new Error("need at least M=" + MIN_M + " shares");
     var byIdx = {};
+    var length = null;
     for (var s = 0; s < shares.length; s++) {
       var sh = shares[s];
       var idx = sh.index | 0;
       if (idx < 1 || idx > 255) throw new Error("invalid share index");
-      byIdx[idx] = sh.payload;
+      if (!sh.payload || !sh.payload.length) throw new Error("empty share payload");
+      if (length === null) {
+        length = sh.payload.length;
+      } else if (sh.payload.length !== length) {
+        throw new Error("share payload length mismatch");
+      }
+      if (byIdx[idx]) {
+        for (var j = 0; j < length; j++) {
+          if ((byIdx[idx][j] & 0xff) !== (sh.payload[j] & 0xff)) {
+            throw new Error("inconsistent shares");
+          }
+        }
+      } else {
+        byIdx[idx] = sh.payload;
+      }
     }
     var keys = Object.keys(byIdx)
       .map(function (k) {
@@ -164,8 +181,6 @@
         return a - b;
       });
     if (keys.length < MIN_M) throw new Error("need at least M=" + MIN_M + " distinct shares");
-    var length = byIdx[keys[0]].length;
-    if (!length) throw new Error("empty share payload");
     var xs = keys;
     var out = new Uint8Array(length);
     for (var bi = 0; bi < length; bi++) {
@@ -185,6 +200,9 @@
     var parts = line.split(":");
     if (parts.length !== 3 || parts[0] !== "share") {
       throw new Error("share format must be share:<index>:<hex>");
+    }
+    if (!/^\d+$/.test(parts[1])) {
+      throw new Error("invalid share index");
     }
     return { index: parseInt(parts[1], 10), payload: fromHex(parts[2]) };
   }

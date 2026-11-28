@@ -116,8 +116,8 @@
       var api = requireApi();
       var lines = parseShareLines($("s39CombineIn") && $("s39CombineIn").value);
       // Prefer combine field (split mirrors passphrase into it; wrong-pp demos overwrite it)
-      var pp = (($("s39PassphraseCombine") && $("s39PassphraseCombine").value) || "");
-      if (!pp && $("s39Passphrase")) pp = $("s39Passphrase").value || "";
+      var ppEl = $("s39PassphraseCombine") || $("s39Passphrase");
+      var pp = (ppEl && ppEl.value) || "";
       var recovered = api.combineShares(lines, pp);
       if ($("s39Recovered")) $("s39Recovered").textContent = recovered;
       var expected = (($("s39Expected") && $("s39Expected").value) || "").trim();

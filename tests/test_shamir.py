@@ -148,3 +148,46 @@ console.log(JSON.stringify({
     assert data["ok"] is True
     assert data["line0"] is True
     assert data["maxN"] == 7
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node not installed")
+def test_js_core_rejects_inconsistent_length_and_bad_hex():
+    """Browser shamir-core.js must reject duplicate-index mismatches, length mismatches, and bad hex."""
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    script = r"""
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const root = process.argv[1];
+eval(fs.readFileSync(path.join(root, 'web/js/shamir-core.js'), 'utf8'));
+const api = globalThis.ShamirLab;
+const secret = new Uint8Array([1, 2, 3, 4]);
+const shares = api.splitSecret(secret, 2, 3);
+
+// Conflicting duplicate index
+assert.throws(
+  () => api.combineShares([shares[0], { index: shares[0].index, payload: new Uint8Array([9, 9, 9, 9]) }, shares[1]]),
+  /inconsistent/
+);
+
+// Mismatched payload length
+assert.throws(
+  () => api.combineShares([shares[0], { index: shares[1].index, payload: shares[1].payload.slice(0, 2) }]),
+  /length mismatch/
+);
+
+// Non-hex and trailing garbage in parseShare / fromHex
+assert.throws(() => api.parseShare('share:1xyz:0011'), /invalid share index/);
+assert.throws(() => api.parseShare('share:1:zzzz'), /invalid hex/);
+assert.throws(() => api.fromHex(''), /empty hex/);
+assert.throws(() => api.fromHex('0g'), /invalid hex/);
+"""
+    subprocess.run(
+        ["node", "-e", script, str(root)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
