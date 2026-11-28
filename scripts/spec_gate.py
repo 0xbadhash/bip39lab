@@ -65,6 +65,21 @@ REPRO_HEADER_RE = re.compile(
     r"^##+\s+(?:Repro(?:duction)?)\b", re.IGNORECASE | re.MULTILINE
 )
 
+# E23/E24: a spec names which decisions are the operator's and which are
+# delegated, and a user-visible ship names its feature flag.
+PLAN_RE = re.compile(r"\*\*Plan:\*\*\s*(\S+)", re.IGNORECASE)
+DATA_MODEL_RE = re.compile(
+    r"^##\s+Data model\b(.*?)(?=^##\s|\Z)", re.IGNORECASE | re.MULTILINE | re.DOTALL
+)
+RESERVED_RE = re.compile(r"\*\*Reserved decisions:\*\*\s*(\S.+)", re.IGNORECASE)
+DELEGATED_RE = re.compile(r"\*\*Delegated decisions:\*\*\s*(\S.+)", re.IGNORECASE)
+FLAG_RE = re.compile(r"\*\*Feature flag:\*\*\s*(\S.+)", re.IGNORECASE)
+SURFACE_RE = re.compile(r"\*\*Surface:\*\*\s*user-visible", re.IGNORECASE)
+REPRO_CMD_RE = re.compile(r"\brepro_cmd:\s*\S+", re.IGNORECASE)
+DEFECT_DRAFT_RE = re.compile(
+    r"\*\*(?:Kind|Type):\*\*\s*(?:fix|bug)\b|^#+\s+Bug\b", re.IGNORECASE | re.MULTILINE
+)
+
 
 def _pipeline(root: Path) -> dict:
     p = root / ".agents" / "state" / "pipeline.json"
@@ -167,24 +182,36 @@ def check_adr_three_part(text: str) -> tuple[bool, list[str]]:
     return True, ["ok: ADR three-part test (reversibility / surprise / tradeoff)"]
 
 
-def _glossary_terms(root: Path) -> tuple[set[str], Path | None]:
+def _glossary_entries(root: Path) -> tuple[list[tuple[str, int]], Path | None]:
+    """Return (term, line_number) pairs from the first glossary file found."""
     for rel in GLOSSARY_PATHS:
         path = root / rel
         if not path.is_file():
             continue
-        terms: set[str] = set()
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        entries: list[tuple[str, int]] = []
+        for number, line in enumerate(
+            path.read_text(encoding="utf-8", errors="replace").splitlines(), 1
+        ):
             row = line.strip()
             if row.startswith("|") and not row.startswith("|---"):
                 cells = [c.strip() for c in row.strip("|").split("|")]
                 if cells and cells[0] and cells[0].lower() != "term":
-                    terms.add(re.sub(r"[`*]", "", cells[0]).strip())
+                    entries.append((re.sub(r"[`*]", "", cells[0]).strip(), number))
             elif row.startswith(("-", "*")):
                 match = re.match(r"^[-*]\s+\*\*([^*]+)\*\*", row)
                 if match:
-                    terms.add(match.group(1).strip())
-        return terms, path
-    return set(), None
+                    entries.append((match.group(1).strip(), number))
+        return entries, path
+    return [], None
+
+
+def _glossary_terms(root: Path) -> tuple[set[str], Path | None]:
+    entries, path = _glossary_entries(root)
+    return {term for term, _ in entries}, path
+
+
+def _collision_key(term: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", term.lower())
 
 
 def check_glossary(root: Path, text: str) -> tuple[bool, list[str]]:
@@ -206,6 +233,30 @@ def check_glossary(root: Path, text: str) -> tuple[bool, list[str]]:
             f"{path.relative_to(root)} with a one-line definition"
         ]
     return True, [f"ok: domain terms resolved in {path.relative_to(root)}"]
+
+
+def check_glossary_collisions(root: Path) -> tuple[bool, list[str]]:
+    """E14b — two rows must not define the same normalized term."""
+    entries, path = _glossary_entries(Path(root))
+    if path is None:
+        return True, ["ok: no GLOSSARY.md — collision check N/A"]
+    seen: dict[str, tuple[str, int]] = {}
+    collisions: list[str] = []
+    for term, number in entries:
+        key = _collision_key(term)
+        if not key:
+            continue
+        if key in seen and seen[key][0] != term:
+            first, first_line = seen[key]
+            collisions.append(
+                f"{path.name}:{first_line} {first!r} collides with "
+                f"{path.name}:{number} {term!r} (normalized {key!r})"
+            )
+        else:
+            seen.setdefault(key, (term, number))
+    if collisions:
+        return False, ["glossary collision(s): " + "; ".join(collisions)]
+    return True, [f"ok: {len(entries)} glossary term(s), no normalized collisions"]
 
 
 def _ticket_dir(root: Path, spec_path: Path, text: str) -> Path | None:
@@ -261,18 +312,22 @@ def check_ticket_blocking_edges(
                     deps.add(target)
         graph[ticket.stem] = deps
 
-    def _cycle(node: str, seen: set[str], stack: set[str]) -> bool:
-        if node in stack:
-            return True
-        if node in seen:
-            return False
-        seen.add(node)
-        stack.add(node)
-        return any(_cycle(dep, seen, stack) for dep in graph.get(node, set()))
+    state: dict[str, int] = {}
 
-    for ticket_id in graph:
-        if _cycle(ticket_id, set(), set()):
+    def _cycle(node: str) -> bool:
+        state[node] = 1
+        for dep in graph.get(node, set()):
+            if state.get(dep, 0) == 1:
+                return True
+            if state.get(dep, 0) == 0 and _cycle(dep):
+                return True
+        state[node] = 2
+        return False
+
+    for ticket_id in sorted(graph):
+        if state.get(ticket_id, 0) == 0 and _cycle(ticket_id):
             failures.append(f"{ticket_id}: blocking edges form a cycle")
+            break
     if failures:
         return False, failures
     return True, [f"ok: {len(tickets)} ticket(s) with blocking edges"]
@@ -296,6 +351,109 @@ def check_repro_requirement(text: str) -> tuple[bool, list[str]]:
             "(error, traceback, or non-zero exit) observed before the fix"
         ]
     return True, ["ok: bug-fix reproduction recorded (went red first)"]
+
+
+def _plan_path(root: Path, text: str) -> Path | None:
+    match = PLAN_RE.search(text)
+    if match is None:
+        return None
+    token = match.group(1).strip().strip("`")
+    if token.lower() in {"none", "n/a", "na", "-", "archived"}:
+        return None
+    path = (root / token).resolve()
+    if path.is_file() and str(path).startswith(str(Path(root).resolve())):
+        return path
+    return None
+
+
+def check_plan_data_model(root: Path, text: str) -> tuple[bool, list[str]]:
+    """E30 — plan entities come from glossary terms, and deletion is decided."""
+    plan = _plan_path(Path(root), text)
+    if plan is None:
+        return True, ["ok: no plan — data-model check N/A"]
+    body = plan.read_text(encoding="utf-8", errors="replace")
+    section = DATA_MODEL_RE.search(body)
+    if section is None:
+        return True, [
+            "warn: plan missing ## Data model — derive entities from glossary terms"
+        ]
+    block = section.group(1)
+    terms: list[str] = []
+    for line in block.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not cells:
+            continue
+        term = cells[0]
+        if not term or set(term) <= set("-: "):
+            continue
+        if term.lower() in {"glossary term", "term"}:
+            continue
+        terms.append(term)
+    msgs: list[str] = []
+    if not terms:
+        msgs.append("warn: plan ## Data model has no term rows")
+    if "**Deletion policy:**" not in block:
+        msgs.append("warn: plan missing **Deletion policy:** — state the delete guard")
+    known_terms, glossary = _glossary_terms(Path(root))
+    if glossary is not None:
+        known = {term.lower() for term in known_terms}
+        unknown = [term for term in terms if term.lower() not in known]
+        if unknown:
+            return False, [
+                f"plan data-model term(s) {', '.join(unknown)} not in {glossary.name} — "
+                "use the glossary name or add the row"
+            ]
+    if not msgs:
+        msgs.append(f"ok: {len(terms)} data-model term(s) resolved")
+    return True, msgs
+
+
+def check_decision_record(text: str) -> tuple[bool, list[str]]:
+    """E23 — write down which decisions are reserved and which are delegated."""
+    reserved = RESERVED_RE.search(text)
+    delegated = DELEGATED_RE.search(text)
+    msgs: list[str] = []
+    if reserved is None:
+        msgs.append(
+            "warn: missing **Reserved decisions:** — state the choices only the "
+            "operator may make"
+        )
+    if delegated is None:
+        msgs.append(
+            "warn: missing **Delegated decisions:** — state the choices the agent "
+            "may make without asking"
+        )
+    if reserved and delegated:
+        msgs.append("ok: reserved and delegated decisions recorded")
+    return True, msgs
+
+
+def check_repro_cmd(text: str) -> tuple[bool, list[str]]:
+    """E26 — a defect fix names the reproduction that failed before the fix."""
+    if DEFECT_DRAFT_RE.search(text) is None:
+        return True, ["ok: not a defect fix — repro_cmd check N/A"]
+    if REPRO_CMD_RE.search(text) is None:
+        return False, [
+            "defect fix requires `repro_cmd:` in the PR draft — the command or "
+            "steps that failed before the change (a new test is not a repro)"
+        ]
+    return True, ["ok: defect reproduction recorded"]
+
+
+def check_feature_flag(text: str) -> tuple[bool, list[str]]:
+    """E24 — a user-visible ship names the flag that can turn it off."""
+    if SURFACE_RE.search(text) is None:
+        return True, ["ok: no user-visible surface declared — feature-flag check N/A"]
+    match = FLAG_RE.search(text)
+    value = match.group(1).strip().lower() if match else ""
+    if not value or value in {"none", "-", "n/a", "na"}:
+        return False, [
+            "user-visible ship needs **Feature flag:** <name> and an off-path, "
+            "or **Surface:** internal when there is no user-visible change"
+        ]
+    return True, [f"ok: feature flag named ({value[:60]})"]
 
 
 def check(
@@ -349,7 +507,7 @@ def check(
         msgs.append(f"ok: Spec file {spec_id}")
         # Grill-me evidence (mandatory for feature Specs; skip only on Spec waiver above)
         try:
-            from check_spec_grill import check_path as _grill_check  # type: ignore
+            from check_spec_grill import check_path as _grill_check
 
             g_ok, g_msgs = _grill_check(spec_path)
             msgs.extend(g_msgs)
@@ -365,11 +523,25 @@ def check(
             (check_glossary, (root, spec_text)),
             (check_ticket_blocking_edges, (root, spec_path, spec_text)),
             (check_repro_requirement, (spec_text,)),
+            (check_decision_record, (spec_text,)),
+            (check_plan_data_model, (root, spec_text)),
+            (check_feature_flag, (spec_text,)),
         ):
             c_ok, c_msgs = checker(*args)
             msgs.extend(c_msgs)
             if not c_ok:
                 return False, msgs
+
+        c_ok, c_msgs = check_glossary_collisions(root)
+        msgs.extend(c_msgs)
+        if not c_ok:
+            return False, msgs
+        if draft:
+            for draft_checker in (check_repro_cmd, check_feature_flag):
+                d_ok, d_msgs = draft_checker(draft)
+                msgs.extend(d_msgs)
+                if not d_ok:
+                    return False, msgs
         return True, msgs
 
     msgs.append(
@@ -388,12 +560,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Allow pipeline-only spec_id/waiver without PR_DRAFT",
     )
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="Treat warn: lines (reserved/delegated decisions) as failures",
+    )
     args = ap.parse_args(argv)
     ok, msgs = check(
         args.root,
         pr_draft=args.pr_draft,
         allow_missing_draft=args.allow_missing_draft,
     )
+    if ok and args.strict and any(m.startswith("warn:") for m in msgs):
+        ok = False
     for m in msgs:
         print(("✅ " if ok else "❌ ") + m if not m.startswith("ok:") and not m.startswith("fail:") else ("✅ " + m[4:] if m.startswith("ok:") else "❌ " + m[6:]))
     return 0 if ok else 1

@@ -64,6 +64,21 @@ lightweight read of the diff only and record skip in handoff.
 
    Fail closed on findings. Prefer gitleaks/trufflehog when installed.
 
+4b. **Comment audit on added lines:**
+
+   ```bash
+   python3 scripts/check_comment_audit.py --diff <base>...HEAD --strict
+   ```
+
+   Fail closed on history comments, commented-out code, and ownerless TODOs.
+   For a defect fix, confirm the PR draft carries `repro_cmd:` — a new test that
+   fails first is evidence for the fix, not a reproduction of the user-visible
+   defect.
+   Comments explain constraints (why), not the change history.
+   Record the metric in the report: `python3 scripts/check_comment_audit.py --ratio`.
+   A constraint that exists only in a comment belongs in a test name; flag it
+   under `## Standards` when the test suite cannot show it.
+
 5. **Engine.** Prefer a **different model** than the implementer when available:
 
    - Env: `CODE_REVIEW_MODEL` or `GROK_MODEL_CROSS_REVIEW` / product equivalent
@@ -77,15 +92,42 @@ lightweight read of the diff only and record skip in handoff.
 
 8. **Do not** advance `pipeline.json`. That is `/pr_review --validate` only.
 
+## Correction → check (required)
+
+For every accepted finding, add one line under `## Correction checks` naming the
+deterministic check that prevents recurrence:
+
+- `- <finding> → tests/test_foo.py`
+- `- <finding> → ruff rule <code> / gate <name>`
+- `- <finding> → no-check: <reason ≥10 chars>` (signed exception)
+
+A finding with no check and no signed reason is not closed. Write
+`- none (no accepted findings)` when the review accepted nothing.
+`scripts/check_correction_checks.py` fails `hard_gates` when the section is
+missing or a bullet is unmapped.
+
 ## Report artifact
 
-Write `.agents/artifacts/CODE_REVIEW.md` (marker `CODE-REVIEW`) with:
+Write `.agents/artifacts/CODE_REVIEW.md` (marker `CODE-REVIEW`) with two separated axes (do not merge or rerank across axes):
 
+- `## Standards` — repo coding standards + Fowler smell baseline (`Mysterious Name`, `Duplicated Code`, `Feature Envy`, `Data Clumps`, `Primitive Obsession`, `Repeated Switches`, `Shotgun Surgery`, `Divergent Change`, `Speculative Generality`, `Message Chains`, `Middle Man`, `Refused Bequest`)
+- `## Spec` — AC-by-AC fidelity against the spec/PR_DRAFT (missing requirements, scope creep, wrong behavior)
 - command / base / head
 - secrets scan result
 - findings accepted / rejected (brief why)
+- `## Correction checks` — one line per accepted finding: the check that prevents recurrence, or a signed `no-check` reason
 - P0 count; follow-ups listed separately
 - smoke/tests run
+
+## Review chunks (stacked or large diffs)
+
+```bash
+python3 scripts/stack_plan.py --tickets .agents/specs/<slug>/tickets
+```
+
+Review one `### CHUNK n` per stack layer and record a verdict for each chunk in
+`CODE_REVIEW.md`. Keep findings attached to the chunk that introduced them; do
+not rerank across chunks.
 
 ## Handoff
 
