@@ -344,13 +344,6 @@ def secret_wall_s_ids(comet_text: str, specs: list[Path]) -> set[str]:
     return pw & comet
 
 
-def _matched_s_ids(pw: set[str], comet: set[str], *, playwright_alone: bool) -> set[str]:
-    """Playwright S-ids count alone when Comet is opted out and the doc is absent."""
-    if playwright_alone:
-        return set(pw)
-    return pw & comet
-
-
 def surfaces_have_isolation(surfaces: list[dict[str, Any]]) -> bool:
     for surf in surfaces:
         for sc in surf.get("scenarios") or []:
@@ -452,7 +445,6 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
             comet_text = comet.read_text(encoding="utf-8", errors="replace")
         except OSError:
             comet_text = ""
-    playwright_alone = cfg.get("comet_required") is False and not comet.is_file()
 
     # web — keep existing contract; do not re-implement (hard_gates already calls it)
     if traits["web"]["active"]:
@@ -468,7 +460,7 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
         pw_iso, comet_iso = find_category_s_ids(
             pattern=ISO_RE, comet_text=comet_text, specs=specs
         )
-        both = _matched_s_ids(pw_iso, comet_iso, playwright_alone=playwright_alone)
+        both = pw_iso & comet_iso
         detail["isolation_pw"] = sorted(pw_iso)
         detail["isolation_comet"] = sorted(comet_iso)
         detail["isolation_both"] = sorted(both)
@@ -479,11 +471,6 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
                 "outcome: holder A never painted as holder B; garbage id plain English "
                 f"(pw={sorted(pw_iso) or '∅'} comet={sorted(comet_iso) or '∅'}; "
                 f"reasons={traits['web3']['reasons'][:4]})"
-            )
-        elif playwright_alone:
-            msgs.append(
-                "ok: web3 isolation S-id(s) in Playwright "
-                f"(comet_required false, doc absent): {sorted(both)}"
             )
         else:
             msgs.append(
@@ -562,18 +549,13 @@ def evaluate_categories(root: Path) -> tuple[bool, list[str], dict[str, Any]]:
         pw_sw, comet_sw = find_category_s_ids(
             pattern=SECRET_WALL_RE, comet_text=comet_text, specs=specs
         )
-        both_sw = _matched_s_ids(pw_sw, comet_sw, playwright_alone=playwright_alone)
+        both_sw = pw_sw & comet_sw
         detail["secret_wall_both"] = sorted(both_sw)
         if not both_sw:
             msgs.append(
                 "fail: client_secrets trait requires ≥1 Comet+Playwright S-id "
                 "secret-wall (no export / no session leak) "
                 f"(pw={sorted(pw_sw) or '∅'} comet={sorted(comet_sw) or '∅'})"
-            )
-        elif playwright_alone:
-            msgs.append(
-                "ok: client_secrets secret-wall S-id(s) in Playwright "
-                f"(comet_required false, doc absent): {sorted(both_sw)}"
             )
         else:
             msgs.append(
