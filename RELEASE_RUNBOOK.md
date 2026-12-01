@@ -1,3 +1,10 @@
+# Release runbook — v0.16.92
+
+**Date:** 2026-12-01
+**Tag:** `v0.16.92`
+**Prior:** `v0.16.91`
+**Scope:** QA campaign fixes and gate hardening (PR #10).
+
 # Release runbook — v0.16.91 / 0.17.140-v2
 
 ## Smoke
