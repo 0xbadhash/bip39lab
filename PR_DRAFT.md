@@ -35,8 +35,9 @@ Each bug caused silent data corruption, false-positive passphrase/PSBT validatio
 - Playwright targeted E2E: `npx playwright test -g "S16 send addresses|S60c manual combine with empty passphrase"` → `2 passed (22.2s)`
 - E2E smoke: `.venv/bin/python scripts/run_e2e_smoke.py` → `exit 0`
 - Lint & typecheck: `.venv/bin/python -m ruff check src tests` (clean) and `.venv/bin/python -m mypy src/bip39lab --ignore-missing-imports` (clean, 14 files)
-- `product_smoke.py --root .`: `smoke:unit` exit 0 and `smoke:e2e` exit 0. Comet gate tests pass when `web_e2e.comet_required` is false and `docs/E2E_COMET_SCENARIOS.md` is absent.
-- `validate.py full`: 9/9 gates passed (type ignores, repo hygiene, comment audit, pytest).
+- `product_smoke.py --root .`: `smoke:unit` exit 0 and `smoke:e2e` exit 0 (re-run 2026-12-01 after the harness reinstall repair). Comet gate tests pass when `web_e2e.comet_required` is false and `docs/E2E_COMET_SCENARIOS.md` is absent.
+- `validate.py full`: 9/9 gates passed on 2026-12-01 (typecheck, lint, pytest, hardcodes, comment audit).
+- Gate repair: generated `*.bundle.js` and `node_modules` stay off the comment-audit ratchet; three harness comments no longer match history/unowned-TODO; Playwright S-ids still count when the Comet doc is absent.
 
 ## Merge Danger
 
@@ -45,7 +46,8 @@ Low. Changes are scoped to the 7 confirmed QA bugs, rebuilt `web/js/bip39lab.bun
 ## Red-proof
 
 red_cmd: `git cat-file -e master:tests/test_qa_regressions.py`
-green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_regressions.py tests/test_shamir.py`
+green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_regressions.py tests/test_shamir.py tests/test_comet_ship_gate.py tests/test_comment_audit_vendor_skip.py`
+repro_cmd: `.venv/bin/python -m pytest -q tests/test_comet_ship_gate.py::test_comet_required_false_allows_missing_doc tests/test_comment_audit_vendor_skip.py::test_vendor_and_bundles_do_not_raise_the_ratchet tests/test_comment_audit_vendor_skip.py::test_gate_comments_avoid_history_and_unowned_todo`
 
 ## Traceability
 
@@ -59,6 +61,8 @@ green_cmd: `.venv/bin/python -m pytest -q tests/test_balance.py tests/test_qa_re
 | QA-07: `parse_path` rejects non-leading `m/`, negative, and `>= HARDENED` indices | `tests/test_qa_regressions.py` |
 | Comet doc absent is not a ship failure when `comet_required` is false | `tests/test_comet_ship_gate.py` |
 | Vendor trees and generated bundles do not raise the comment-audit ratchet | `tests/test_comment_audit_vendor_skip.py` |
+| Harness comments restored by reinstall do not trip history or unowned TODO | `tests/test_comment_audit_vendor_skip.py` (`test_gate_comments_avoid_history_and_unowned_todo`) |
+| `comet_required: false` keeps isolation and secret-wall on Playwright S-ids | `tests/test_comet_ship_gate.py` |
 
 ## Untested paths
 

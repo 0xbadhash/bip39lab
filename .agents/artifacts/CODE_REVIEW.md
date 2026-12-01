@@ -56,3 +56,30 @@ NEXT_SKILL=/cross_review
 
 - none (no accepted findings)
 
+## Gate repair (2026-12-01)
+
+- **Command / Base / Head:** `/code_review` · working tree on `fix/qa-campaign-2026-11-28` after harness reinstall `b5d9d53`
+- **Secrets scan:** no credentials in the gate-repair diff. `check_secrets_diff.py` is run on `master...HEAD` at `/pr_review`.
+- **Comment audit:** whole-tree ratchet is clean (`0 known, no increase`) with the missing baseline as an empty floor. Added lines avoid history, commented-out code, and unowned TODO.
+- **P0 count:** 0
+- **Follow-ups:** the three comment-wording files (`check_stale_agent_config.py`, `night_shift_all_lib.py`, `retro_job.py`) are not on the protect list, so a later harness reinstall can restore the flagged wording. The new test fails if that happens.
+- **Findings accepted:** none
+- **Findings rejected:** do not raise `config/comment_audit_baseline.json` to absorb `node_modules` or `*.bundle.js`. Those trees are vendor output. Skipping them is the contract in `tests/test_comment_audit_vendor_skip.py`.
+- **Smoke / tests:** red first: 4 failed (`test_gate_comments_avoid_history_and_unowned_todo`, `test_vendor_and_bundles_do_not_raise_the_ratchet`, `test_comet_required_false_allows_missing_doc`, `test_repo_ship_gates_pass_without_comet_doc`). Green: those modules 7 passed. `validate.py full` 9/9. `product_smoke.py` unit and e2e exit 0.
+
+### Standards
+
+- `check_comment_audit._iter_source_files` still returns product source and now also skips generated bundles and report directories. The new classify/constraint helpers from the harness reinstall stay.
+- `validate_web_e2e` still fails closed when `comet_required` is omitted. Only an explicit false moves a missing doc to a warning. Playwright config, specs, and S-ids stay required.
+- Fowler: no new duplication beyond the restored `_matched_s_ids` helper. No secret retention, no network on the derive path.
+
+### Spec
+
+- Spec waiver: hotfix. Acceptance is the existing comet ship-gate tests, the vendor-skip test, and the new comment-wording test. Matches ROADMAP: a missing Comet doc is not a hard failure when `comet_required` is false.
+
+### Correction checks
+
+- bundle and vendor comments raising the ratchet → `tests/test_comment_audit_vendor_skip.py`
+- `comet_required: false` still failing closed → `tests/test_comet_ship_gate.py`
+- harness comment wording → `tests/test_comment_audit_vendor_skip.py` (`test_gate_comments_avoid_history_and_unowned_todo`)
+

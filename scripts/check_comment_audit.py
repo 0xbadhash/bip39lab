@@ -55,15 +55,38 @@ TODO_RE = re.compile(r"\bTODO\b")
 TODO_OK_RE = re.compile(r"TODO\s*(?:\([^)]*\)|:\s*(?:#|https?://)|#\s*\d+)")
 COMMENT_RE = re.compile(r"^\s*(?:#|//|/\*|\*)\s?(.*)$")
 SOURCE_SUFFIXES = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".sh"}
-SKIP_DIRS = {".venv", "venv", ".git", "__pycache__", "node_modules", "vendor", "dist", "build"}
+# Vendor trees and generated bundles are not product comments. A missing
+# baseline is an empty floor, so scanning them fails scripts/validate.py.
+# tests/test_comment_audit_vendor_skip.py
+SKIP_DIRS = {
+    ".venv",
+    "venv",
+    ".git",
+    "__pycache__",
+    "node_modules",
+    "vendor",
+    "dist",
+    "build",
+    ".mypy_cache",
+    "playwright-report",
+    "test-results",
+    "coverage",
+    ".pytest_cache",
+}
 
 
 def _iter_source_files(root: Path) -> list[Path]:
-    return [
-        p
-        for p in root.rglob("*")
-        if p.suffix.lower() in SOURCE_SUFFIXES and not any(part in SKIP_DIRS for part in p.parts)
-    ]
+    """Product source only. Skip vendor dirs and generated ``*.bundle.js``."""
+    out: list[Path] = []
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.name.endswith(".bundle.js"):
+            continue
+        out.append(path)
+    return out
 CONSTRAINT_RE = re.compile(
     r"\b(must|always|never|required|cannot|can't|should not|must not|"
     r"order|before|after|invariant)\b",

@@ -2,3 +2,7 @@
 scripts/compliance_engine.py
 scripts/check_hardcodes.py
 scripts/challenge.py
+# Product gate forks: comet_required false, bundle ratchet skip, Playwright-alone S-ids.
+scripts/check_comment_audit.py
+scripts/web_e2e_contract.py
+scripts/product_trait_contract.py
