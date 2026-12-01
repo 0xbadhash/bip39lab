@@ -1,5 +1,46 @@
 # CROSS-REVIEW — fix/qa-campaign-2026-11-28
 
+## Gate repair addendum (2026-12-01)
+
+**Marker:** CROSS-REVIEW
+- **Base / Head:** `HEAD~1`..`HEAD` (`676f25a`)
+- **Scope:** 11 files, +129 / -22, `non_test_loc=129`, `prose_only=false`
+- **Secrets:** `check_secrets_diff.py --base HEAD~1 --head HEAD` clean
+- **Blockers:** 0
+- **Majors:** 0
+- **Nits:** 0
+- **Tier A obsolete:** 0
+
+### Personas
+
+- **Security Guru:** none. The diff does not log, store, or transmit mnemonics, entropy, seeds, or private keys. `comet_required: false` still requires Playwright specs and S-ids. Balance-failure-as-zero is untouched. No `eval` of config.
+- **Maintainability Expert:** none. Product forks of `check_comment_audit.py`, `web_e2e_contract.py`, and `product_trait_contract.py` are listed in `.agents/harness_protect_scripts.txt` so the next `install_into_product.sh` rsync excludes them. Comment-only harness lines stay unprotectable on purpose; `test_gate_comments_avoid_history_and_unowned_todo` fails if a reinstall restores the flagged wording.
+- **Domain Specialist:** none. Missing `docs/E2E_COMET_SCENARIOS.md` stays a warning only when the plugin says `comet_required: false` (ROADMAP t238u). Default (flag omitted) still fails closed. Generated `*.bundle.js` comments are vendor text and do not count against the empty comment-audit floor.
+- **Process lens:** one session, one red run then one green run, no lost decision. Follow-up for the retro, not a blocker: harness reinstalls keep clobbering these forks; the protect list is the recurrence check for the three contract files.
+
+### Obsolete / cleanup (scoped)
+
+**Scope:** `diff: HEAD~1..HEAD`
+**Skill:** `/cross_review`
+**Protocol:** `.agents/policy/OBSOLETE_CLEANUP_SCAN.md`
+
+| Tier | Item | Conf | Verdict | Evidence |
+|------|------|-----:|---------|----------|
+| C | `scripts/web_e2e_contract.py` comet-doc warning path | 0.1 | keep | `tests/test_comet_ship_gate.py` asserts pass when `comet_required` is false and fail when the flag is omitted |
+| C | `*.bundle.js` skip in `check_comment_audit.py` | 0.1 | keep | `tests/test_comment_audit_vendor_skip.py` writes `app.bundle.js` with a TODO and expects exit 0; bundles are the offline lab runtime |
+| C | `.agents/harness_protect_scripts.txt` new rows | 0.1 | keep | `install_into_product.sh` `_load_protect` excludes these paths from harness rsync |
+
+No Tier A or Tier B items in this diff. Whole-repo cruft is out of scope — run `/sweep`.
+
+### Looks bad but is fine
+
+1. Skipping `node_modules` and `*.bundle.js` hides third-party TODOs. Those files are vendored; product TODOs in `src/` still fail the empty-floor ratchet (`test_product_todo_still_fails_without_baseline`).
+2. `comet_required: false` means ship gates do not require `docs/E2E_COMET_SCENARIOS.md`. Playwright config, specs, and S-ids remain mandatory, and the default without the flag still fails closed.
+3. Three one-line comment edits in harness scripts are wording only. They stop the history/TODO classifiers from counting an empty baseline as a regression.
+
+✅ CROSS-REVIEW DONE  blockers=0  tier_a=0
+
+
 - **Target:** `/home/debian/bip39lab`
 - **Base / Head:** `master`..`HEAD` (`be4337a`)
 - **Scope (`review_scope.py`):** 11 files (`e2e/slip39.spec.ts`, `src/bip39lab/balance.py`, `src/bip39lab/bip32.py`, `tests/test_balance.py`, `tests/test_qa_regressions.py`, `tests/test_shamir.py`, `web/js/app.js`, `web/js/bip39lab.bundle.js`, `web/js/build-entry.mjs`, `web/js/shamir-core.js`, `web/js/slip39-app.js`), `non_test_loc=216`

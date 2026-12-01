@@ -71,6 +71,12 @@ repro_cmd: `.venv/bin/python -m pytest -q tests/test_comet_ship_gate.py::test_co
 | scripts/kanban_fs.py | Optional `vault_fs` import no longer uses a type suppression. Write fallback is unchanged and has no new branch. |
 | scripts/pr_validator.py | Removed unused type-ignore comments only. Rubric scoring is unchanged. |
 | scripts/retro_job.py | Comment wording only, so the history classifier does not flag a constraint note. |
+| scripts/context_pack.py | Harness reinstall only. This hotfix does not change its behavior. |
+| scripts/fork_sync_bot.py | Harness reinstall only. This hotfix does not change its behavior. |
+| scripts/merge_stack.py | Harness reinstall only. This hotfix does not change its behavior. |
+| scripts/openweb_chromium_launch.py | Harness reinstall only. This hotfix does not change its behavior. |
+| scripts/ops_dashboard.py | Harness reinstall only. This hotfix does not change its behavior. |
+| scripts/session_context.py | Harness reinstall only. This hotfix does not change its behavior. |
 
 ## Threat notes
 

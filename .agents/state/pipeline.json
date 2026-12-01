@@ -1,9 +1,9 @@
 {
   "card_id": null,
   "note": "init after v0.16.78 docs sync",
-  "phase": "approved",
-  "score": 100,
+  "phase": "ready_for_review",
+  "score": 35,
   "spec_id": "",
-  "task": "qa-campaign-2026-11-28",
+  "task": "night-shift-gate-repair",
   "waiver": "hotfix"
 }
