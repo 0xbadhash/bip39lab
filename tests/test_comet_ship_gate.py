@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from product_plugin import load_plugin  # noqa: E402
+from product_trait_contract import discover_crypto_module_stems  # noqa: E402
 from product_trait_contract import evaluate_categories  # noqa: E402
 from web_e2e_contract import validate_web_e2e  # noqa: E402
 
@@ -69,6 +70,20 @@ def test_repo_plugin_declares_comet_not_required() -> None:
     web = plugin.get("web_e2e") or {}
     assert web.get("comet_required") is False
     assert not (ROOT / "docs" / "E2E_COMET_SCENARIOS.md").is_file()
+
+
+def test_crypto_stem_discovery_is_not_capped_at_twelve(tmp_path: Path) -> None:
+    """Directory walk order must not drop a stem past an arbitrary cap.
+
+    The overlap check treats a missing stem as a ship-gate failure. A 12-stem
+    cutoff made that result depend on filesystem order.
+    """
+    src = tmp_path / "src" / "pkg"
+    src.mkdir(parents=True)
+    for i in range(13):
+        (src / f"seed_{i:02d}.py").write_text("x = 1\n", encoding="utf-8")
+    stems = discover_crypto_module_stems(tmp_path)
+    assert "seed_12" in stems
 
 
 def test_repo_ship_gates_pass_without_comet_doc() -> None:
