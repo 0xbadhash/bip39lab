@@ -237,8 +237,6 @@ def discover_crypto_module_stems(root: Path) -> list[str]:
             if stem not in seen:
                 seen.add(stem)
                 stems.append(stem)
-            if len(stems) >= 12:
-                return stems
     return stems
 
 
