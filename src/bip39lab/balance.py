@@ -52,11 +52,17 @@ def _fetch_esplora_style(
         req = Request(url, headers={"User-Agent": "bip39lab-address-only/0.5"})
         with opener(req, timeout=20) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        chain = data.get("chain_stats") or {}
+        if not isinstance(data, dict):
+            return BalanceResult("unknown", None, f"{label}: unexpected JSON shape")
+        chain = data.get("chain_stats")
+        if chain is None:
+            chain = {}
+        if not isinstance(chain, dict):
+            return BalanceResult("unknown", None, f"{label}: unexpected chain_stats shape")
         funded = int(chain.get("funded_txo_sum", 0))
         spent = int(chain.get("spent_txo_sum", 0))
         return BalanceResult("ok", funded - spent, label)
-    except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError) as e:
+    except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e:
         return BalanceResult("unknown", None, f"{label} failed: {e}")
 
 

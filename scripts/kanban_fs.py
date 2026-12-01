@@ -21,6 +21,15 @@ def utc_ts() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _vault_fn(name: str) -> Any:
+    """Return ``vault_fs.<name>`` when that module is installed; else None."""
+    try:
+        module = __import__("vault_fs", fromlist=[name])
+    except ImportError:
+        return None
+    return getattr(module, name, None)
+
+
 @contextmanager
 def board_lock(board: Path, *, timeout_sec: float = 30.0) -> Iterator[None]:
     """Exclusive flock for kanban.md read-modify-write (all writers).
@@ -51,11 +60,8 @@ def board_lock(board: Path, *, timeout_sec: float = 30.0) -> Iterator[None]:
 
 def write_text(path: Path, text: str, *, user: str = "secondbrain") -> None:
     """Prefer vault_fs write-gateway; fall back to direct/sudo tee."""
-    try:
-        from vault_fs import write_text as _vault_write  # type: ignore
-    except ImportError:
-        _vault_write = None  # type: ignore
-    if _vault_write is not None:
+    _vault_write = _vault_fn("write_text")
+    if callable(_vault_write):
         _vault_write(path, text)
         return
     path = Path(path)
@@ -76,11 +82,8 @@ def write_text(path: Path, text: str, *, user: str = "secondbrain") -> None:
 def append_line(path: Path, line: str, *, user: str = "secondbrain") -> None:
     if not line.endswith("\n"):
         line = line + "\n"
-    try:
-        from vault_fs import append_text as _vault_append  # type: ignore
-    except ImportError:
-        _vault_append = None  # type: ignore
-    if _vault_append is not None:
+    _vault_append = _vault_fn("append_text")
+    if callable(_vault_append):
         _vault_append(path, line)
         return
     path = Path(path)

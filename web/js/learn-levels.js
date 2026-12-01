@@ -2063,7 +2063,7 @@
           if (c) c.scrollIntoView({ behavior: "auto", block: "start" });
         }, 120);
       });
-      // Per-item “Back to quiz” removed — amber dock + Go try return handle navigation
+      // Per-item “Back to quiz” is absent — amber dock + Go try return handle navigation
     if (
       typeof location !== "undefined" &&
       isLabIndexPage() &&

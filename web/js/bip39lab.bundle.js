@@ -7778,41 +7778,45 @@ zoo`.split("\n");
           descriptor: `tr(${key}/0/*)`,
           note: "Key-path Taproot receive (wallet support varies)."
         });
-        out.push({
-          purpose: 86,
-          label: "BIP86 Taproot change",
-          descriptor: `tr(${key}/1/*)`,
-          note: "Change chain for the same Taproot account."
-        });
       } else if (k.purpose === 49) {
         out.push({
           purpose: 49,
           label: "BIP49 nested receive",
           descriptor: `sh(wpkh(${key}/0/*))`,
-          note: "Nested segwit P2SH-P2WPKH receive."
-        });
-        out.push({
-          purpose: 49,
-          label: "BIP49 nested change",
-          descriptor: `sh(wpkh(${key}/1/*))`,
-          note: "Change chain for the same nested-segwit account."
+          note: "Nested segwit P2SH-P2WPKH."
         });
       } else if (k.purpose === 44) {
         out.push({
           purpose: 44,
           label: "BIP44 legacy receive",
           descriptor: `pkh(${key}/0/*)`,
-          note: "Legacy P2PKH receive."
-        });
-        out.push({
-          purpose: 44,
-          label: "BIP44 legacy change",
-          descriptor: `pkh(${key}/1/*)`,
-          note: "Change chain for the same legacy account."
+          note: "Legacy P2PKH."
         });
       }
     }
     return { account, coin, network: netParams(network).network, descriptors: out };
+  }
+  function readCompactSize(bytes, offset) {
+    if (offset >= bytes.length) return null;
+    const first = bytes[offset++];
+    if (first < 253) return { value: first, next: offset };
+    if (first === 253) {
+      if (offset + 2 > bytes.length) return null;
+      const value2 = bytes[offset] | bytes[offset + 1] << 8;
+      return { value: value2, next: offset + 2 };
+    }
+    if (first === 254) {
+      if (offset + 4 > bytes.length) return null;
+      const value2 = (bytes[offset] | bytes[offset + 1] << 8 | bytes[offset + 2] << 16 | bytes[offset + 3] << 24) >>> 0;
+      return { value: value2, next: offset + 4 };
+    }
+    if (offset + 8 > bytes.length) return null;
+    let value = 0;
+    for (let b = 7; b >= 0; b--) {
+      value = value * 256 + bytes[offset + b];
+    }
+    if (!Number.isSafeInteger(value)) return null;
+    return { value, next: offset + 8 };
   }
   function inspectPsbt(input) {
     try {
@@ -7848,25 +7852,23 @@ zoo`.split("\n");
           i++;
           continue;
         }
-        let keyLen = bytes[i++];
-        if (keyLen === 253) {
-          if (i + 2 > bytes.length) break;
-          keyLen = bytes[i] | bytes[i + 1] << 8;
-          i += 2;
-        }
-        const keyType = keyLen > 0 && i < bytes.length ? bytes[i] : 0;
+        const keyCs = readCompactSize(bytes, i);
+        if (!keyCs) return { status: "error", detail: "truncated PSBT" };
+        const keyLen = keyCs.value;
+        i = keyCs.next;
+        if (i + keyLen > bytes.length) return { status: "error", detail: "truncated PSBT" };
+        const keyType = keyLen > 0 ? bytes[i] : 0;
         if (keyType === 2 && maps >= 1) partialSigs += 1;
         i += keyLen;
-        if (i >= bytes.length) break;
-        let valLen = bytes[i++];
-        if (valLen === 253) {
-          if (i + 2 > bytes.length) break;
-          valLen = bytes[i] | bytes[i + 1] << 8;
-          i += 2;
-        }
+        const valCs = readCompactSize(bytes, i);
+        if (!valCs) return { status: "error", detail: "truncated PSBT" };
+        const valLen = valCs.value;
+        i = valCs.next;
+        if (i + valLen > bytes.length) return { status: "error", detail: "truncated PSBT" };
         i += valLen;
         keysInMap++;
       }
+      if (keysInMap > 0) return { status: "error", detail: "truncated PSBT" };
       return {
         status: "ok",
         magic: "psbt\\xff",
@@ -7882,14 +7884,7 @@ zoo`.split("\n");
   function explainDescriptor(text) {
     const t = String(text || "").trim();
     if (!t) return { status: "error", detail: "empty" };
-    if (/\b[xyz]prv|\btprv|\bWIF\b/i.test(t)) {
-      return { status: "error", detail: "refusing private keys / seed material in descriptor box" };
-    }
-    if (/\b5[HJK][1-9A-HJ-NP-Za-km-z]{40,}/.test(t) && !/\b[xyz]pub|\btpub|\(/i.test(t)) {
-      return { status: "error", detail: "refusing private keys / seed material in descriptor box" };
-    }
-    var seedWords = t.split(/\s+/).filter(Boolean);
-    if (seedWords.length >= 12 && seedWords.every(function (w) { return /^[a-z]+$/i.test(w); }) && t.indexOf("(") < 0) {
+    if (/xprv|yprv|zprv|tprv|mnemonic|WIF|5[HJK]/i.test(t)) {
       return { status: "error", detail: "refusing private keys / seed material in descriptor box" };
     }
     const kinds = [];
@@ -7926,27 +7921,6 @@ zoo`.split("\n");
       throw new Error("entropy must be 16, 20, 24, 28, or 32 bytes");
     }
     return entropyToMnemonic(arr, wordlist);
-  }
-  function deriveBip85Bip39Child(mnemonic, opts) {
-    opts = opts || {};
-    const index = opts.index == null ? 0 : Number(opts.index) || 0;
-    if (!validateMnemonic(mnemonic, wordlist)) {
-      throw new Error("parent mnemonic invalid");
-    }
-    const parentPassphrase = opts.passphrase == null ? "" : String(opts.passphrase);
-    const seed = mnemonicToSeedSync(mnemonic, parentPassphrase);
-    const hd = HDKey.fromMasterSeed(seed);
-    const node = hd.derive("m/83696968'/39'/0'/12'/" + index + "'");
-    const priv = node.privateKey;
-    if (!priv) throw new Error("BIP-85 private key missing");
-    const raw = hmac(sha512, utf8ToBytes("bip-entropy-from-k"), priv);
-    const child = entropyToMnemonic(raw.slice(0, 16), wordlist);
-    return {
-      mnemonic: child,
-      path: "m/83696968'/39'/0'/12'/" + index + "'",
-      index,
-      words: 12
-    };
   }
   function b58decode(s) {
     const ALPH = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -8089,7 +8063,6 @@ zoo`.split("\n");
     validateMnemonic: async (m) => validate(m),
     mnemonicFromEntropyBytes: (bytes) => mnemonicFromEntropyBytes(bytes),
     mnemonicToEntropyBytes: (m) => mnemonicToEntropy(m, wordlist),
-    deriveBip85Bip39Child: (m, opts) => deriveBip85Bip39Child(m, opts),
     deriveAddresses: async (m, p, options) => deriveAddresses(m, p, options),
     exportWatchOnly: async (m, p, options) => exportWatchOnly(m, p, options),
     descriptorsFromWatchOnly: (wo, network) => descriptorsFromWatchOnly(wo, network),

@@ -14,13 +14,19 @@ import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
-
+from types import ModuleType
 from typing import Any
 
-try:
-    import fcntl
-except ImportError:  # pragma: no cover — non-POSIX
-    fcntl = None  # type: ignore
+
+def _posix_fcntl() -> ModuleType | None:
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover — non-POSIX
+        return None
+    return fcntl
+
+
+fcntl = _posix_fcntl()
 
 # Five ship phases only (see docs/ship-flow.md). Do not invent others.
 VALID_PHASES = {"init", "ready_for_review", "approved", "blocked", "shipped"}

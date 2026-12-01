@@ -938,7 +938,11 @@
         });
       });
       try {
-        sessionStorage.removeItem("bip39lab.derivedAddresses");
+        if (addrs.length) {
+          sessionStorage.setItem("bip39lab.derivedAddresses", JSON.stringify(addrs));
+        } else {
+          sessionStorage.removeItem("bip39lab.derivedAddresses");
+        }
       } catch (e2) {
         /* memory only */
       }
@@ -949,7 +953,7 @@
   }
 
   function showTab(name) {
-    // about → glossary (merged option B); balance panel removed → Network for live balances + CLI notes
+    // about → glossary (merged option B); balance panel lives on Network for live balances + CLI notes
     if (name === "about") name = "glossary";
     if (name === "balance") {
       window.location.href = "network.html#netCardBal";
