@@ -21,6 +21,14 @@ Deleting the vault folder is out of bounds. Registering `my-product` in the flee
 
 No lab UI change. A local `validate.py` vault-schema run treats `01-Projects/my-product/` as a noted placeholder. Any other unregistered project folder still fails.
 
+## Evidence pack
+
+| Item | Result |
+|------|--------|
+| pytest | `.venv/bin/python -m pytest -q` → 272 passed, 1 skipped |
+| validate | `python3 scripts/validate.py full` → 9/9 gates passed, including vault_schema_lint exit 0 |
+| hard_gates | red_cmd exit 1, green_cmd pytest of the placeholder tests |
+
 ## Evidence
 
 The new tests failed before the script sync (exit 1). `test_placeholder_my_product_is_noted_not_an_error` reproduced `ERROR  01-Projects/my-product/: no product_plugin registration`. `test_placeholder_rejects_an_undeclared_directory` saw that registration error and did not see `undeclared directory`. `test_placeholder_names_are_the_example_plugin_ids` raised `AttributeError` because `PLACEHOLDER_PROJECTS` was missing. After the sync, the same file passed, and the live vault lint exited 0 with zero warnings under `--strict-warn`.
