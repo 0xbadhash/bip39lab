@@ -1,12 +1,9 @@
-# BEHAVIOR-CONTRACT
+# Behavior contract — vault schema placeholder
 
-**Marker:** BEHAVIOR-CONTRACT
-**Surface:** CLI `python3 scripts/validate.py`
-**Not in scope:** lab UI, derivation, or the separate `check_hardcodes.py` scanner body
+Surface: `scripts/vault_schema_lint.py` CLI. No lab page.
 
-## Clauses
-
-1. `--help` exits 0 and the usage text lists `--skip-hardcodes`.
-2. `hygiene --skip-hardcodes` exits 0 and the section list does not include `check_hardcodes`.
-3. `hygiene` with no extra flags exits 0 and the section list includes `check_hardcodes`.
-4. `full --skip-hardcodes` exits 0 (the night-shift argv that previously exited 2).
+1. Live vault `/opt/second-brain/vault` with `--strict-warn` exits 0.
+2. A vault whose only project is `01-Projects/my-product/` with `challenges/note.md` and `decisions.md` exits 0, and the report says `placeholder label, not a fleet product`.
+3. A vault with `01-Projects/example-api/secrets/` exits non-zero, and the report says `undeclared directory`.
+4. A vault with `01-Projects/not-a-product/TODO.md` exits non-zero, and the report says `no product_plugin registration`.
+5. Empty input: a missing vault path exits non-zero and does not print a pass line.
