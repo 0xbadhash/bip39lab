@@ -3,6 +3,8 @@
 **Door:** two-way
 **Surface:** user-visible
 **Feature flag:** not-applicable (static CSS/HTML/JS design remediation; instant rollback via git revert)
+**Reserved decisions:** Host `/etc/nginx` reload (`sudo`).
+**Delegated decisions:** CSS utility classes, DOM placement, theme/airgap JS unification, and E2E selector alignment.
 
 ## Problem
 
