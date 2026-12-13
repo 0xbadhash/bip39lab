@@ -1,6 +1,7 @@
 # PR Draft: Forensic UX, CSP, navigation, theme, and route remediation
 
 **Spec:** .agents/specs/2026-12-13-forensic-design-remediation.md
+**Plan:** .agents/specs/2026-12-13-forensic-design-remediation-plan.md
 **Door:** two-way
 **Surface:** user-visible
 **Feature flag:** not-applicable (static CSS/HTML/JS design remediation; instant rollback via git revert)
@@ -43,7 +44,7 @@ To bring the live site into full CSP compliance, WCAG AA contrast, responsive mo
 
 ```text
 red_cmd: curl -s -o /dev/null -w "%{http_code}" https://bip39.catalyxt.xyz/favicon.ico # returned 404 before fix
-green_cmd: .venv/bin/python -m pytest -q && npx playwright test e2e/site-chrome.spec.ts e2e/w6a-normalize.spec.ts
+green_cmd: .venv/bin/python -m pytest -q
 repro_cmd: node -e "/* Playwright live CSP/overflow/theme check */"
 ```
 

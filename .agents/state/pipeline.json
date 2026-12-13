@@ -1,9 +1,9 @@
 {
   "card_id": null,
   "note": "init after v0.16.78 docs sync",
-  "phase": "approved",
+  "phase": "ready_for_review",
   "score": 100,
-  "spec_id": "",
-  "task": "night-shift-gate-repair",
+  "spec_id": ".agents/specs/2026-12-13-forensic-design-remediation.md",
+  "task": "forensic-design-remediation",
   "waiver": "hotfix"
 }
