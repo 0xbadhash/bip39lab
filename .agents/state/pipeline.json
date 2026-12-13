@@ -1,7 +1,7 @@
 {
   "card_id": null,
   "note": "init after v0.16.78 docs sync",
-  "phase": "shipped",
+  "phase": "init",
   "score": 100.0,
   "spec_id": ".agents/specs/2026-12-13-forensic-design-remediation.md",
   "task": "forensic-design-remediation",
