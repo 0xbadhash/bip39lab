@@ -25,6 +25,11 @@ A forensic audit of `https://bip39.catalyxt.xyz` (v1 rooms + `/v2/`) identified 
 
 - No changes to cryptographic derivation, BIP-39 wordlists, or V2 track content/version (`0.17.140-v2`).
 
+## Grill-me
+
+- **Scope:** User requested all 5 forensic design remediation tracks (`do 1-5`) and `full ship FSM`.
+- **Risk:** Low (two-way static web CSS/HTML/JS + E2E test alignment; no crypto/schema/API changes).
+
 ## Verification
 
 - `.venv/bin/python -m pytest -q`
