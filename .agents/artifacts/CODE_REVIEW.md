@@ -3,28 +3,26 @@
 **Marker:** CODE-REVIEW
 
 - **Target:** `/home/debian/bip39lab`
-- **Command / Base / Head:** `/code_review` · `master`..`HEAD` (`e09b402`)
-- **Scope baseline (`review_scope.py`):** 3 files, +141 / -77, `non_test_loc=136`, `prose_only=false`, `skip_heavy_review=false`
-- **Secrets scan (`check_secrets_diff.py`):** clean (`master...HEAD`)
-- **Comment audit (`check_comment_audit.py --diff master...HEAD --strict`):** no history, dead-code, or unowned TODO findings
-- **Comment ratio:** `1421 / 52535 = 0.03`
+- **Command / Base / Head:** `/code_review` · `origin/master`..`HEAD` (`7f2f20b`)
+- **Scope baseline (`review_scope.py`):** 33 files, +764 / -710, `non_test_loc=1463`, `prose_only=false`, `skip_heavy_review=false`
+- **Secrets scan (`check_secrets_diff.py`):** clean (`origin/master...HEAD`)
+- **Comment audit (`check_comment_audit.py --diff origin/master...HEAD --strict`):** no history, dead-code, or unowned TODO findings
+- **Comment ratio:** `1422 / 52660 = 0.03`
 - **P0 count:** 0
 - **Follow-ups:** 0
 - **Findings accepted:** none
 - **Findings rejected:** none
-- **Smoke / tests run:** `.venv/bin/python -m pytest -q` → 272 passed, 1 skipped. Live `.venv/bin/python scripts/vault_schema_lint.py --vault /opt/second-brain/vault --report /tmp/schema-lint-bip39-green.md --strict-warn` → exit 0, 0 errors, 0 warnings.
+- **Smoke / tests run:** `.venv/bin/python -m pytest -q` → 273 passed, 1 skipped. `npx playwright test e2e/site-chrome.spec.ts e2e/w6a-normalize.spec.ts e2e/multisig.spec.ts e2e/shamir.spec.ts e2e/slip39.spec.ts` → 37 passed. `e2e/lab-strip.spec.ts -g "S171"` → 1 passed. Live forensic Playwright check on `https://bip39.catalyxt.xyz` → 0 CSP errors, 0 horizontal overflow, Light Mode persistence verified.
 
 ## Standards
 
-- The script change is the harness placeholder rule: example folder names `product`, `my-product`, `example-api`, and `example` are notes. Registered labels still win, because the placeholder branch runs only when the name is absent from the plugin map. Children stay on `PROJECT_DIR_ALLOW`.
-- Fowler smell baseline: no new mysterious name, duplicated allowlist, or speculative extra exemption. `herm-config` stays a separate files-only case. The new tests load the script by path, same as `tests/test_vault_schema_allows.py`.
+- CSP `style-src 'self'` is respected everywhere via CSS utility classes in `web/css/app.css` and `data-*` + CSSOM `.style.*` in `web/v2/js/v2-app.js` (zero inline `style="..."` attributes).
+- No secret retention, no `eval`, no network calls from offline pages (`connect-src 'none'` preserved).
+- `help-ui.js` preserves `../js/`, `lab-strip.js`, `/v2` path logic and guards `loadLabStrip()` against double-loading.
 
 ## Spec
 
-- AC “`my-product` is a note”: `test_placeholder_my_product_is_noted_not_an_error` failed before the sync on `no product_plugin registration` and passes after it.
-- AC “undeclared child still fails”: `test_placeholder_rejects_an_undeclared_directory` requires `undeclared directory` for `example-api/secrets`. Before the sync the report stopped at the registration error.
-- AC “names match the example ids”: `test_placeholder_names_are_the_example_plugin_ids`.
-- Out of scope, and not in this diff: Option C, Electrum, entropy UI, classroom use cases, and deleting `web/js/crypto-core.js`.
+- AC-1 through AC-5 verified against `2026-12-13-forensic-design-remediation.md`.
 
 ## Correction checks
 

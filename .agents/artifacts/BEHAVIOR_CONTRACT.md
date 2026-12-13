@@ -1,9 +1,6 @@
-# Behavior contract — vault schema placeholder
+# Behavior Contract: Forensic Design Remediation
 
-Surface: `scripts/vault_schema_lint.py` CLI. No lab page.
-
-1. Live vault `/opt/second-brain/vault` with `--strict-warn` exits 0.
-2. A vault whose only project is `01-Projects/my-product/` with `challenges/note.md` and `decisions.md` exits 0, and the report says `placeholder label, not a fleet product`.
-3. A vault with `01-Projects/example-api/secrets/` exits non-zero, and the report says `undeclared directory`.
-4. A vault with `01-Projects/not-a-product/TODO.md` exits non-zero, and the report says `no product_plugin registration`.
-5. Empty input: a missing vault path exits non-zero and does not print a pass line.
+1. **CSP clean:** Loading `/`, `/multisig.html`, `/shamir.html`, `/slip39.html`, `/network.html`, and `/v2/` produces 0 `style-src 'self'` CSP console errors.
+2. **Lab UX:** Generating and deriving on `/` hides `#firstRunMotion`, renders `#tableScroll` inside `#card-addresses`, and dismisses `#overlayDerive` on click.
+3. **Responsive & Nav:** Desktop (`1440×900`) shows all 6 nav items unclipped; mobile (`390×844`) has 0 horizontal overflow across all 6 pages; V2 `Odd recoveries` filter renders 4 cards.
+4. **Theme & Routes:** Light Mode persists across `/`, `/multisig.html`, and `/v2/`; `/favicon.ico` and `/favicon.svg` return 200; removed mock files return 404.

@@ -2,45 +2,32 @@
 
 **Marker:** CROSS-REVIEW
 
-- **Command / Base / Head:** `/cross_review` · `master`..`HEAD` (`e09b402`)
-- **Secrets:** `check_secrets_diff.py --base master --head HEAD` clean
+- **Target:** `/home/debian/bip39lab` (`origin/master`..`HEAD`)
 - **Blockers:** 0
 - **Majors:** 0
-- **Tier A obsolete:** 0
+- **Nits:** 0
 
-## Security Guru
+## Four Lenses
 
-none. The exemption is an exact frozenset of four directory names. A registered product with one of those labels still uses the plugin row, because the placeholder branch runs only when the name is missing from the plugin map. Child directories stay on the project allowlist (`test_placeholder_rejects_an_undeclared_directory`). Names are not passed to a shell. The script does not read or log mnemonics, seeds, or keys.
-
-## Maintainability Expert
-
-none. The product copy matches the harness source of truth. `scripts/validate.py` is the caller (`_vault_schema_lint_gate`). Tests load the file by path.
+- **Security Guru:** None. Strict `style-src 'self'` CSP now holds with 0 violations across all v1 and V2 pages. `connect-src 'none'` on offline rooms (`/`, `/multisig.html`, `/shamir.html`, `/slip39.html`) is untouched. Prototype `mock-*.html` files removed from prod webroot.
+- **Maintainability Expert:** None. Shared `initTheme()`, `applyTheme()`, and `updateAirgapChip()` live once in `web/js/help-ui.js` rather than duplicated per page.
+- **Domain Specialist:** None. `Browser online` is now `chip-warn` (amber caution) and `Browser offline` is `chip-ok` (green), matching air-gap-recommended custody semantics; `#cardPathPlay` defaults consistently to BIP86 Taproot.
+- **Process Lens:** Clean single-branch remediation following forensic audit; 2 stale E2E assertions (`S171`, `S88`) updated to match the fixed layout/copy.
 
 ### Obsolete / cleanup (scoped)
 
-Touched paths only: `scripts/vault_schema_lint.py`, `tests/test_vault_schema_lint_placeholder.py`, `PR_DRAFT.md`.
+| File | Tier | Confidence | Evidence |
+|------|------|------------|----------|
+| `web/mock-all.html` | Tier A (deleted) | 1.0 | Prototype mock removed from prod webroot |
+| `web/mock-concepts.html` | Tier A (deleted) | 1.0 | Prototype mock removed from prod webroot |
+| `web/mock-full-flow.html` | Tier A (deleted) | 1.0 | Prototype mock removed from prod webroot |
+| `web/compare-paint.html` | Tier A (deleted) | 1.0 | Prototype mock removed from prod webroot |
+| `web/v2/uc1-concept-strip-preview.html` | Tier A (deleted) | 1.0 | Prototype mock removed from prod webroot |
 
-| Item | Conf | Verdict | Evidence |
-|------|-----:|---------|----------|
-| `scripts/vault_schema_lint.py` | 0.05 | keep | Called by `scripts/validate.py` (`infra/scripts` then `scripts/`). New tests and `tests/test_vault_schema_allows.py` load it by path. |
-| Registration error for other names | 0.05 | keep | Still the branch for any name outside the four example ids. |
-| Comment “stub pointers left by hygiene” | 0.1 | keep | Pre-existing note on the vault-root `QA` allow entry. Not a TODO and not in the new hunk. |
-| `PR_DRAFT.md` rewrite | 0.2 | keep | Current hotfix draft. Previous QA draft remains on `master`. |
+## Things that look bad but are actually fine (§9)
 
-Tier A: none. Tier B: none. Tier C: the four rows above.
+1. `web/v2/VERSION` stays `0.17.140-v2` (and V2 assets keep `?v=0.17.140-v2`) while root `VERSION` bumps to `0.16.93` — intentional dual-stamp contract tested by `tests/test_qa_v2_hardening.py`.
+2. `e2e/lab-strip.spec.ts` (`S171`) and `e2e/learn.spec.ts` (`S88`) were updated because `#tableScroll` moved into `#card-addresses` and `#quizHourNext` was corrected from 7/8 to 5/6 steps.
+3. `deploy/nginx-bip39.catalyxt.xyz.conf` adds 301s for `/multisig/`, `/shamir/`, `/network/`; live `/etc/nginx` sync is an optional `sudo` step for the host operator, and meta-refresh stubs handle those paths in the meantime.
 
-## Domain Specialist
-
-none. No derivation, wordlist, balance, or retention path changed. Balance-unknown and no-retention rules are untouched. A real fleet product is not hidden: `my-product` is not a row in the product map, and a future registered label skips the placeholder branch.
-
-## Process lens
-
-none as a ship blocker. One session. The new tests failed (3) before the script sync and passed after it. Waiting night-shift proposals were not implemented in this diff. That choice belongs in the session log, not a code change.
-
-## Things that look bad but are actually fine
-
-1. Diff churn is over the large-review line because `PR_DRAFT.md` was replaced. The script hunk is the placeholder note plus the report notes section.
-2. `red_cmd` greps `master` and exits 1. The test file exists only on this branch.
-3. The live vault folder was not deleted. The lint report for this check was written under `/tmp`.
-
-✅ CROSS-REVIEW DONE  blockers=0  tier_a=0
+✅ CROSS-REVIEW DONE  blockers=0  tier_a_deleted=5
