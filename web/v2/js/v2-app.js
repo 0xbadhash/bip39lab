@@ -704,7 +704,8 @@
         { id: "custody", lab: "Custody" },
         { id: "shared", lab: "Shared" },
         { id: "life", lab: "Over time" },
-        { id: "adv", lab: "Advanced" }
+        { id: "adv", lab: "Advanced" },
+        { id: "odd", lab: "Odd recoveries" }
       ];
       head.innerHTML =
         '<div class="v2-picker-lead">' +
@@ -732,7 +733,7 @@
         " / " +
         TRACKS.length +
         " all paths</p></div></div>" +
-        '<div class="v2-path-filters" role="tablist">' +
+        '<div class="v2-path-filters" role="group" aria-label="Filter paths">' +
         filters
           .map(function (f) {
             return (
@@ -1700,6 +1701,7 @@
     } catch (e) {
       body.innerHTML = '<p class="msg-bad">' + escapeHtml(e && e.message ? e.message : e) + "</p>";
     }
+    applyDynamicStyles();
     wireStep();
     if (window.Bip39Glossary && typeof Bip39Glossary.enhance === "function") {
       Bip39Glossary.enhance();
@@ -1995,9 +1997,9 @@
         "</div>" +
         '<div class="v2-drain v2-hidden" id="v2TierDrainWrap-' +
         amt +
-        '"><span class="v2-drain-bar" id="v2TierDrain-' +
+        '"><span id="v2TierDrain-' +
         amt +
-        '" style="width:100%"></span></div></div>'
+        '" class="v2-drain-bar w-100"></span></div></div>'
       );
     }
     var teach = faceWrapHtml("assets/uc17-face-tiers.svg", "Three amounts", teachBox(
@@ -2190,7 +2192,7 @@
           "v2InhLiveTeach"
         )) +
         "<h3>Heir tries (lab)</h3>" +
-        '<div class="row" style="flex-wrap:wrap;gap:0.5rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn secondary" id="v2InhTryChat">Try with the chat screenshot</button>' +
         '<button type="button" class="btn secondary" id="v2InhTryNopass">Try words, no extra secret</button>' +
         '<button type="button" class="btn secondary" id="v2InhTryOne">Try with one key</button>' +
@@ -2686,7 +2688,7 @@
       '<p class="v2-scene">You have twelve words in a notes file on this computer. You also bought a hardware signer. Two objects. One question: what happens to the notes-file vault?</p>' +
       '<div class="v2-vault-pair">' +
       '<div class="v2-vault-col" id="v2VaultLaptop"><h3>Notes on the laptop</h3><p class="v2-btc-num" id="v2VaultLaptopAmt">0.184 BTC</p>' +
-      '<div class="v2-drain" id="v2VaultLaptopDrainWrap" hidden><span class="v2-drain-bar" id="v2VaultLaptopDrain" style="width:100%"></span></div>' +
+      '<div class="v2-drain" id="v2VaultLaptopDrainWrap" hidden><span id="v2VaultLaptopDrain" class="v2-drain-bar w-100"></span></div>' +
       "<p>Those words already lived here. This is a hot wallet, even if you later type the same words into a device.</p></div>" +
       '<div class="v2-vault-col" id="v2VaultHw"><h3>Hardware signer</h3><p class="v2-btc-num" id="v2VaultHwAmt">no seed yet</p><p id="v2VaultHwNote">Empty until a seed is born on the chip. Importing the laptop words would put the <em>same</em> vault on the device — still hot.</p></div>' +
       "</div>" +
@@ -3500,7 +3502,7 @@
           "v2XorRecTeach"
         )) +
         "<h3>Recover (lab result)</h3>" +
-        '<div class="row" style="flex-wrap:wrap;gap:0.5rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn secondary" id="v2XorHide">Hide one part (should fail)</button>' +
         '<button type="button" class="btn" id="v2XorAll">Combine all parts</button>' +
         "</div>" +
@@ -3557,7 +3559,7 @@
       day +
       '"><span class="v2-tl-fill' +
       (tl.expired ? " is-full" : "") +
-      '" id="v2TlFill" style="width:' +
+      '" id="v2TlFill" data-w="' +
       pct +
       '%"></span></div></div>'
     );
@@ -4202,9 +4204,9 @@
         "</div>" +
         '<div class="v2-cmp-fields">' +
         '<label class="field">A · empty extra secret <input id="ppA" type="password" value="" placeholder="leave empty" autocomplete="off" spellcheck="false" name="v2PpEmpty"/><span class="v2-pp-meta"><span id="v2PpCharsA" class="v2-pp-chars">0 chars</span><span id="v2PpEstA" class="v2-pp-est v2-pp-est-empty">(empty)</span></span>' +
-        '<div class="pp-strength-bar v2-pp-bar"><div id="v2PpBarA" class="pp-strength-bar-fill pp-tier-empty" role="progressbar" aria-valuemin="0" aria-valuemax="128" aria-valuenow="0" style="width:0%"></div></div></label>' +
+        '<div class="pp-strength-bar v2-pp-bar"><div id="v2PpBarA" role="progressbar" aria-valuemin="0" aria-valuemax="128" aria-valuenow="0" class="pp-strength-bar-fill pp-tier-empty w-0"></div></div></label>' +
         '<label class="field">B · test secret <input id="ppB" type="password" value="test" placeholder="test" autocomplete="off" spellcheck="false" name="v2PpTest"/><span class="v2-pp-meta"><span id="v2PpCharsB" class="v2-pp-chars">4 chars</span><span id="v2PpEstB" class="v2-pp-est v2-pp-est-weak">~6 bits · weak (estimate only)</span></span>' +
-        '<div class="pp-strength-bar v2-pp-bar"><div id="v2PpBarB" class="pp-strength-bar-fill pp-tier-weak" role="progressbar" aria-valuemin="0" aria-valuemax="128" aria-valuenow="6" style="width:5%"></div></div></label>' +
+        '<div class="pp-strength-bar v2-pp-bar"><div id="v2PpBarB" role="progressbar" aria-valuemin="0" aria-valuemax="128" aria-valuenow="6" class="pp-strength-bar-fill pp-tier-weak w-5"></div></div></label>' +
         "</div>" +
         '<div id="v2CmpOut" class="v2-cmp-out">' +
         '<div id="v2CmpVerdict" class="v2-verdict split">Type in A or B. Addresses follow a moment later.</div>' +
@@ -4270,7 +4272,7 @@
         '<p class="v2-path-big" id="v2PathLine">m/84\'/1\'/0\'/0/0</p>' +
         pathPurposeTabsHtml() +
         pathPlayTableHtml() +
-        '<div class="row" style="flex-wrap:wrap;gap:0.5rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn" id="v2Idx">Change folder</button>' +
         '<button type="button" class="btn secondary" id="v2IdxZero">Back to first folder</button>' +
         "</div>" +
@@ -4309,7 +4311,7 @@
         '<p class="v2-path-big" id="v2PathLine">' + p0 + "</p>" +
         pathPurposeTabsHtml() +
         pathPlayTableHtml() +
-        '<div class="row" style="flex-wrap:wrap;gap:0.5rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn" id="v2Idx">Change folder</button>' +
         '<button type="button" class="btn secondary" id="v2IdxZero">Back to first folder</button>' +
         '<button type="button" class="btn secondary" id="v2Change" data-change="0">Show change folder</button>' +
@@ -4332,7 +4334,7 @@
         "</div>" +
         "<p>Change folder. Path ends in <code>/1/n</code>. Not a new backup.</p></div>" +
         "</div>" +
-        '<p class="v2-rc-total" id="v2RcTotalLine">Wallet total at this index <span class="v2-amt-chip v2-amt-chip-total" id="v2RcSum">…</span> <span class="control-help" style="display:inline">= receive chip + change chip (teaching only — both folders, same words)</span></p>' +
+        '<p class="v2-rc-total" id="v2RcTotalLine">Wallet total at this index <span class="v2-amt-chip v2-amt-chip-total" id="v2RcSum">…</span> <span class="control-help d-inline">= receive chip + change chip (teaching only — both folders, same words)</span></p>' +
         '<div class="v2-addr-amt">' +
         '<code class="v2-preview-big" id="v2Tail">Click Show change folder. Words stay. Address and amount switch folders.</code>' +
         '<span class="v2-amt-chip" id="v2FolderAmt" title="Teaching amount — not a chain lookup">…</span>' +
@@ -4478,7 +4480,7 @@
       letter +
       " — own phrase</h3>" +
       wordCountSelectHtml("v2CsWc" + i, c.wordCount || 12) +
-      '<div class="row" style="flex-wrap:wrap;gap:0.45rem">' +
+      '<div class="row row-wrap">' +
       '<button type="button" class="btn" data-cs-gen="' +
       i +
       '">Make practice words</button>' +
@@ -4607,7 +4609,7 @@
         cosignerCardHtml(1) +
         cosignerCardHtml(2) +
         "</div>" +
-        '<div class="row" style="flex-wrap:wrap;gap:0.45rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn danger" id="v2CsClearAll">Clear all three secrets</button>' +
         '<a class="btn secondary" href="../multisig.html" data-v2-dock="6">Open Multisig room (full M-of-N build)</a>' +
         "</div>" +
@@ -5082,7 +5084,7 @@
         ) +
         '<h3>True transactions that already happened</h3>' +
         '<p class="control-help">Select one. Tick leak-ack. Then Inspect this transaction. These are public chain history — not the classroom PSBT below.</p>' +
-        '<div class="row" style="flex-wrap:wrap;gap:0.45rem" id="v2TxPick">' +
+        '<div class="row row-wrap" id="v2TxPick">' +
         PSBT_EX_TX.map(function (ex, i) {
           var on = mem.psbtExI === i;
           return (
@@ -5119,7 +5121,7 @@
         "</div></div>" +
         '<a class="btn secondary" id="v2PsbtNetOpen" hidden href="../network.html" data-v2-dock="8">Open Network (public lookup)</a>' +
         '<label class="field" for="v2PsbtIn">PSBT text (classroom sample or paste)<textarea id="v2PsbtIn" rows="3" spellcheck="false" autocomplete="off" placeholder="Click a sample, or paste cHNidP8…"></textarea></label>' +
-        '<div class="row" style="flex-wrap:wrap;gap:0.45rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn secondary" id="v2Psbt" data-psbt="min">Inspect sample</button>' +
         '<button type="button" class="btn secondary" id="v2PsbtStory" data-psbt="story">Inspect another sample</button>' +
         '<button type="button" class="btn secondary" id="v2PsbtPartial" data-psbt="partial">Inspect a partial sample</button>' +
@@ -5371,7 +5373,7 @@
         '<label class="check"><input type="checkbox" id="v2NetAck"/> I understand a public lookup sends my IP (and an address, if I type one) to this site’s proxy and/or mempool.space. Never a seed. Opt-in leak ack.</label>' +
         "<h3>Fees &amp; traffic</h3>" +
         '<p class="card-lede teach-only">Optional public snapshot via mempool proxy. Does <strong>not</strong> send any of your addresses — only general fee/mempool stats (still reveals your IP to the host). Public APIs may rate-limit or fail under load; retry later if a fetch errors.</p>' +
-        '<div class="row" style="flex-wrap:wrap;gap:0.45rem">' +
+        '<div class="row row-wrap">' +
         '<button type="button" class="btn" id="v2NetSnap" disabled>Fetch fee + traffic snapshot</button>' +
         "</div>" +
         '<p id="v2SnapStatus" class="status" aria-live="polite">' +
@@ -5854,7 +5856,7 @@
         "</p>" +
         '<div class="v2-drain" id="v2PhoneDrainWrap"' +
         (t.phone ? "" : " hidden") +
-        '><span class="v2-drain-bar" id="v2PhoneDrain" style="width:' +
+        '><span class="v2-drain-bar" id="v2PhoneDrain" data-w="' +
         (t.malware ? "0" : "100") +
         '%"></span></div>' +
         '<p class="control-help" id="v2PlacePhoneOut">' +
@@ -5901,7 +5903,7 @@
         "</p>" +
         '<div class="v2-drain" id="v2LaptopDrainWrap"' +
         (t.typed ? "" : " hidden") +
-        '><span class="v2-drain-bar" id="v2LaptopDrain" style="width:' +
+        '><span class="v2-drain-bar" id="v2LaptopDrain" data-w="' +
         (t.typed ? "0" : "100") +
         '%"></span></div>' +
         '<p class="control-help" id="v2UsbOut">' +
@@ -6137,9 +6139,9 @@
       '"' +
       (phrase != null ? ' data-lock-fixed="1"' : "") +
       ">" +
-      '<img class="v2-lock-img" src="../assets/ds/faces/beginner-lock.png" width="640" height="640" alt="Seed strength" style="' +
-      (filt ? "filter:" + filt : "") +
-      '" />' +
+      '<img class="v2-lock-img" src="../assets/ds/faces/beginner-lock.png" width="640" height="640" alt="Seed strength"' +
+      (filt ? ' data-filter="' + filt + '"' : "") +
+      " />" +
       "<figcaption>" +
       lockCap(ratio) +
       "</figcaption>" +
@@ -6147,7 +6149,20 @@
     );
   }
 
+  function applyDynamicStyles() {
+    document.querySelectorAll("[data-w]").forEach(function (el) {
+      el.style.width = el.getAttribute("data-w") || "";
+    });
+    document.querySelectorAll("[data-left]").forEach(function (el) {
+      el.style.left = el.getAttribute("data-left") || "";
+    });
+    document.querySelectorAll("[data-filter]").forEach(function (el) {
+      el.style.filter = el.getAttribute("data-filter") || "";
+    });
+  }
+
   function applyLockTint() {
+    applyDynamicStyles();
     document.querySelectorAll(".v2-lock").forEach(function (el) {
       if (el.getAttribute("data-lock-fixed") === "1") return;
       var kind = el.getAttribute("data-lock");
@@ -6236,13 +6251,13 @@
       "</span>" +
       "</div>" +
       '<div class="v2-ent-bar" id="v2EntBar" aria-hidden="true">' +
-      '<div class="v2-ent-bar-fill" id="v2EntFill" style="width:' +
+      '<div class="v2-ent-bar-fill" id="v2EntFill" data-w="' +
       fill.toFixed(2) +
       '%"></div>' +
-      '<span class="v2-ent-tick t128" id="v2EntTick128" style="left:' +
+      '<span class="v2-ent-tick t128" id="v2EntTick128" data-left="' +
       t128.toFixed(2) +
       '%" title="128 bits · 12-word"></span>' +
-      '<span class="v2-ent-tick t256" id="v2EntTick256" style="left:' +
+      '<span class="v2-ent-tick t256" id="v2EntTick256" data-left="' +
       t256.toFixed(2) +
       '%" title="256 bits · 24-word"></span>' +
       "</div>" +
@@ -6358,10 +6373,10 @@
       '<div id="v2EntWords">' +
       (mem.entMnemonic ? wordGridHtml(mem.entMnemonic) : "") +
       "</div>" +
-      '<div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.5rem">' +
+      '<div class="row row-wrap mt-md">' +
       '<button type="button" class="btn secondary" id="v2EntToLab" title="Optional: paste practice words into First wallet for more demos">Optional: put practice words on First wallet</button>' +
       "</div>" +
-      '<p class="control-help" id="v2EntToLabNote" style="margin:0.5rem 0 0">For a proper random demo phrase, use First wallet → Generate (OS CSPRNG) instead of this pad.</p>'
+      '<p class="control-help" id="v2EntToLabNote">For a proper random demo phrase, use First wallet → Generate (OS CSPRNG) instead of this pad.</p>'
     );
   }
 
@@ -6964,7 +6979,7 @@
       (short ? " — " + escapeHtml(short) : "") +
       ". " +
       (body
-        ? '<span class="control-help" style="display:block;margin-top:0.35rem">' +
+        ? '<span class="control-help d-block mt-sm">' +
           escapeHtml(body) +
           "</span>"
         : "") +
@@ -6984,7 +6999,7 @@
       '<button type="button" class="help-tip-btn" aria-label="About the BIP-39 mnemonic">i</button>' +
       '<span class="help-tip-panel action-hover-panel" id="overlayMnemonic" hidden>' +
       "<strong>BIP-39 mnemonic (English words only)</strong>. " +
-      '<span class="control-help" style="display:block;margin-top:0.35rem">' +
+      '<span class="control-help d-block mt-sm">' +
       "These are practice English words (12 to 24) from the BIP-39 dictionary. A checksum is a small extra check so a typo gets caught. " +
       "Practice only — not a funded wallet. " +
       '<a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" target="_blank" rel="noopener noreferrer">BIP-39 spec</a>.' +
@@ -7134,7 +7149,7 @@
     return '<div class="card v2-pad">' + inner + "</div>";
   }
   function pauseBtn(label, disabled) {
-    return '<div class="row" style="margin-top:0.85rem"><button type="button" class="btn" id="v2Pause"' +
+    return '<div class="row mt-lg"><button type="button" class="btn" id="v2Pause"' +
       (disabled ? " disabled" : "") + ">" + label + "</button></div>";
   }
   function quizOptBtn(o, i, qi) {

@@ -7,9 +7,11 @@
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="description" content="Educational Bitcoin multisig lab — M-of-N from public keys only, offline." />
   <title>Multisig lab · bip39.catalyxt.xyz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/app.css?v=0.16.92" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div class="app">
         <aside class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -91,6 +93,7 @@
           Multisig explainer: public keys only, offline.
         </p>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
+          <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
           <button type="button" class="btn secondary btn-sm" data-teach-toggle id="btnTeach" aria-pressed="true">Extra help: On</button>
           <span class="help-tip help-tip-safety" data-term="TEACH">
             <button type="button" class="help-tip-btn" aria-label="About Extra help">i</button>
@@ -107,6 +110,7 @@
           <p class="sub">A vault that needs M of N keys to spend — offline calculator, not a wallet</p>
         </div>
         <div class="topbar-actions" id="topbarStatusChips">
+          <a class="btn secondary btn-sm v2-bridge-link" href="v2/">V2 tracks →</a>
           <span class="topbar-status">
             <span class="chip" id="chipOffline" title="CSP connect-src none">Offline crypto</span>
             <span class="help-tip help-tip-safety" data-term="CSP">
@@ -125,7 +129,7 @@
 
             </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
         <div class="warn" role="note" id="msCoordNote">
           <strong>Address calculator only — this pane is a coordinator.</strong>
           It cannot spend. You can receive / watch the vault address without the keys present.
@@ -163,14 +167,14 @@
               <li><strong>Private key</strong> — never paste here; WIF / xprv refused.</li>
             </ul>
           </details>
-          <div class="card-sub" style="margin-top:1rem">
+          <div class="card-sub mt-xl">
             <h3>Policy readout</h3>
             <p id="msPolicy" class="status-plain" aria-live="polite">
               Set M and N (or generate demo cosigners) — policy text updates after build.
             </p>
             <p id="msM1Warn" class="control-help" hidden role="status"></p>
           </div>
-          <details class="help-fold teach-only" style="margin-top:1rem">
+          <details class="help-fold teach-only mt-xl">
             <summary>Cosigner checklist</summary>
             <ul class="help-list">
               <li>☐ Each cosigner generated their own seed offline / on hardware</li>
@@ -191,7 +195,7 @@
                   <button type="button" class="help-tip-btn" aria-label="What address do we verify?">i</button>
                   <span class="help-tip-panel" hidden></span>
                 </span>
-                <span class="control-help" style="display:block;margin:0.25rem 0 0;font-weight:400">
+                <span class="control-help d-block mt-xs fw-normal">
                   That means the <strong>shared vault</strong> from Build (P2SH / P2WSH) — not each person’s solo phone address.
                 </span>
               </li>
@@ -206,18 +210,18 @@
               <li>☐ This tool does not sign or spend — real wallet software is required later</li>
             </ul>
           </details>
-          <details class="help-fold teach-only" style="margin-top:0.75rem" id="msFoldReplace">
+          <details id="msFoldReplace" class="help-fold teach-only mt-lg">
             <summary>What if a cosigner is lost? (short answer)</summary>
-            <div class="control-help" style="margin-top:0.5rem">
-              <p style="margin:0 0 0.5rem">
+            <div class="control-help mt-md">
+              <p class="mb-sm">
                 You <strong>cannot</strong> keep the same vault address and “swap one key.” The address is locked to the exact set of public keys + M.
               </p>
-              <ol style="margin:0 0 0.5rem;padding-left:1.2rem">
+              <ol class="list-indented">
                 <li>Remaining signers (still M-of-N) spend coins out of the <em>old</em> vault.</li>
                 <li>Build a <em>new</em> multisig with a replacement public key (new cosigner or your new seed).</li>
                 <li>Everyone re-verifies the <strong>new</strong> vault address, then move funds there.</li>
               </ol>
-              <p style="margin:0">
+              <p class="m-0">
                 If you no longer have M keys, coins on the old vault are not recoverable with this design.
                 Use the ⓘ on the checklist for the full story.
               </p>
@@ -249,8 +253,8 @@
           </p>
           <details class="help-fold teach-only" id="msFoldZpub">
             <summary>Why both a zpub and a compressed pubkey? (read this)</summary>
-            <div class="control-help" style="margin-top:0.5rem">
-              <p style="margin:0 0 0.65rem">
+            <div class="control-help mt-md">
+              <p class="mb-copy">
                 <strong>1. BIP-84 zpub</strong>
                 <span class="help-tip" data-term="ZPUB">
                   <button type="button" class="help-tip-btn" aria-label="About zpub">i</button>
@@ -261,7 +265,7 @@
                 <strong>Not an “xpub” string:</strong> do not paste a zpub into a tool that only accepts BIP-44 xpub
                 (or the reverse). Wrong prefix is a classic import error.
               </p>
-              <p style="margin:0 0 0.65rem">
+              <p class="mb-copy">
                 <strong>2. Compressed pubkey</strong>
                 <span class="help-tip" data-term="PUBKEY">
                   <button type="button" class="help-tip-btn" aria-label="About compressed pubkey">i</button>
@@ -272,7 +276,7 @@
                 The zpub is shown so you learn what hardware/Sparrow export looks like — it is
                 <em>not</em> pasted into the M-of-N script on this page.
               </p>
-              <p style="margin:0">
+              <p class="m-0">
                 <strong>So what?</strong> Zpub = “watch this whole account.” Compressed pubkey = “this one key participates in the vault.”
                 Confusing them is how people fund the wrong wallet or fail imports.
               </p>
@@ -323,7 +327,7 @@
           </div>
 
           <div id="msDemoList" class="watch-list" hidden></div>
-          <p id="msDemoWarn" class="control-help" style="color:#f0d78c" hidden></p>
+          <p id="msDemoWarn" class="control-help hint-caution" hidden></p>
           <p id="msDemoVendorNote" class="control-help" hidden></p>
         </div>
 
@@ -352,7 +356,7 @@
             <strong>66 hex characters</strong> (33 bytes). Uncompressed keys start with <code>04</code> and are longer; this page rejects them.
             Example (first line of placeholder): 66 chars, prefix <code>02</code>.
           </p>
-          <p id="msPartsSource" class="control-help" style="margin-top:0.35rem">
+          <p id="msPartsSource" class="control-help mt-sm">
             Active source: paste compressed pubkeys below, or use Generate demo cosigners (warns before overwrite).
           </p>
 
@@ -372,7 +376,7 @@
               </p>
             </div>
             <div class="control-block">
-              <label class="check label-row" style="margin-top:1.5rem">
+              <label class="check label-row mt-2xl">
                 <input type="checkbox" id="msBip67" checked />
                 Sort keys (BIP67)
                 <span class="help-tip" data-term="BIP67">
@@ -385,7 +389,7 @@
                 <em>same</em> address regardless of paste order. Unchecking can produce a different address
                 for the same keys — usually a recovery foot-gun.
               </p>
-              <p class="control-help" id="msBip67Warn" style="color:#f0d78c" hidden>
+              <p class="control-help hint-caution" id="msBip67Warn" hidden>
                 BIP67 sort is off: key order now affects the address. Only disable if you intentionally match a non-BIP67 setup.
               </p>
             </div>
@@ -403,7 +407,7 @@
             <div class="watch-item">
               <div class="watch-item-title" id="msSummary">—</div>
               <p class="watch-item-note" id="msOrderNote"></p>
-              <p class="control-help teach-only" id="msAfterBuild" style="color:#f0d78c">
+              <p class="control-help teach-only hint-caution" id="msAfterBuild">
                 <strong>Before funding:</strong> each cosigner must independently verify this same address
                 on their own device / wallet. One mismatched key or M value funds an unspendable vault.
                 This page only computed the address — it cannot sign or spend.
@@ -416,7 +420,7 @@
               <div class="row">
                 <button type="button" class="btn-copy" id="msCopyP2sh" data-copy-idle="Copy">Copy</button>
               </div>
-              <p class="control-help teach-only" style="margin-top:0.75rem">
+              <p class="control-help teach-only mt-lg">
                 <strong>P2WSH</strong> (starts with <code>bc1q</code>, longer) — native segwit multisig.
                 Same M-of-N policy; usually lower fees and modern wallet defaults. Prefer when all cosigners support it.
               </p>
@@ -424,13 +428,13 @@
               <div class="row">
                 <button type="button" class="btn-copy" id="msCopyP2wsh" data-copy-idle="Copy">Copy</button>
               </div>
-              <p class="control-help teach-only" style="margin-top:0.75rem"><strong>Redeem / witness script</strong> (hex)</p>
+              <p class="control-help teach-only mt-lg"><strong>Redeem / witness script</strong> (hex)</p>
               <div class="watch-item-key" id="msScript"></div>
               <div class="row">
                 <button type="button" class="btn-copy" id="msCopyScript" data-copy-idle="Copy">Copy</button>
               </div>
-              <p class="control-help teach-only" style="margin-top:0.75rem"><strong>Keys in final order</strong></p>
-              <pre class="out" id="msKeys" style="margin-top:0.35rem"></pre>
+              <p class="control-help teach-only mt-lg"><strong>Keys in final order</strong></p>
+              <pre id="msKeys" class="out mt-sm"></pre>
               <div id="msVaultMap" class="ms-vault-map" hidden>
                 <h3 class="label-row">Vault map
                   <span class="help-tip" data-term="VAULTMAP">
@@ -460,7 +464,7 @@
         <div class="card teach-only">
           <h2>Compared to Ian Coleman’s multisig tool</h2>
           <p class="control-help">
-            <a href="https://iancoleman.io/multisig/" style="color:var(--accent)">iancoleman.io/multisig</a>
+            <a href="https://iancoleman.io/multisig/" class="link-accent">iancoleman.io/multisig</a>
             is also usable offline if you disable explorer calls.
             This page defaults to safer teaching settings: <strong>public keys only</strong>, no private-key fields,
             and CSP that blocks network from this page. Different defaults, not “his tool is unsafe by nature.”

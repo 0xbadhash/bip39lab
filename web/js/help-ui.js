@@ -77,6 +77,7 @@
 
   function openTip(tip) {
     if (!tip) return;
+    if (tip.classList.contains("action-hover") && tip.classList.contains("tip-force-hide")) return;
     tip.classList.remove("tip-force-hide");
     tip.classList.add("is-open");
     const btn = tip.querySelector(".help-tip-btn");
@@ -110,6 +111,7 @@
         if (!tip) return;
         const rel = ev.relatedTarget;
         if (rel && tip.contains(rel)) return;
+        tip.classList.remove("tip-force-hide");
         hideTip(tip);
       },
       true
@@ -129,15 +131,31 @@
         if (!tip) return;
         const rel = ev.relatedTarget;
         if (rel && tip.contains(rel)) return;
+        tip.classList.remove("tip-force-hide");
         hideTip(tip);
       },
       true
     );
     document.addEventListener("click", function (ev) {
+      const actionWrap = ev.target && ev.target.closest ? ev.target.closest(".action-hover") : null;
+      if (actionWrap && ev.target.closest("button.btn")) {
+        actionWrap.classList.add("tip-force-hide");
+        hideTip(actionWrap);
+        try { ev.target.closest("button.btn").blur(); } catch (e) {}
+      }
       const btn = ev.target && ev.target.closest ? ev.target.closest(".help-tip-btn") : null;
       if (btn) {
         ev.preventDefault();
         ev.stopPropagation();
+        const tip = btn.closest(".help-tip");
+        if (tip) {
+          if (tip.classList.contains("is-open")) {
+            hideTip(tip);
+          } else {
+            closeAllTips(tip);
+            openTip(tip);
+          }
+        }
         return;
       }
       if (ev.target.closest && ev.target.closest(".action-hover")) return;
@@ -260,7 +278,8 @@
   }
 
   function loadLabStrip() {
-    if (document.getElementById("labStripSrc")) return;
+    if (!document.getElementById("card-mnemonic")) return;
+    if (document.getElementById("labStripSrc") || document.querySelector('script[src*="lab-strip.js"]')) return;
     var s = document.createElement("script");
     s.id = "labStripSrc";
     var v =
@@ -271,11 +290,58 @@
     document.head.appendChild(s);
   }
 
+  function applyTheme(theme) {
+    var t = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    try {
+      localStorage.setItem("bip39lab.theme", t);
+    } catch (e) {
+      /* ignore */
+    }
+    var btn = $("btnTheme");
+    if (btn) btn.textContent = "Theme: " + t;
+  }
+
+  function initTheme() {
+    var t = "dark";
+    try {
+      t = localStorage.getItem("bip39lab.theme") || "dark";
+    } catch (e) {
+      t = "dark";
+    }
+    applyTheme(t);
+    var btn = $("btnTheme");
+    if (btn && !btn.getAttribute("data-theme-wired")) {
+      btn.setAttribute("data-theme-wired", "1");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    }
+  }
+
+  function updateAirgapChip() {
+    var el = $("chipAirgap");
+    if (!el) return;
+    var on = typeof navigator !== "undefined" && navigator.onLine;
+    el.textContent = on ? "Browser online" : "Browser offline";
+    el.classList.toggle("chip-warn", !!on);
+    el.classList.toggle("chip-ok", !on);
+    el.classList.remove("chip-bad");
+    el.title = on
+      ? "Browser reports online (caution). Lab crypto still stays on-page via CSP."
+      : "Browser reports offline (air-gap signal, not a guarantee).";
+  }
+
   function init() {
     loadLabStrip();
     initTips();
     initTeachToggles();
     initStepRails();
+    initTheme();
+    updateAirgapChip();
+    window.addEventListener("online", updateAirgapChip);
+    window.addEventListener("offline", updateAirgapChip);
   }
 
   if (document.readyState === "loading") {
@@ -284,5 +350,11 @@
     init();
   }
 
-  window.HelpUI = { applyTeach: applyTeach, getTeach: getTeach, closeAllTips: closeAllTips };
+  window.HelpUI = {
+    applyTeach: applyTeach,
+    getTeach: getTeach,
+    closeAllTips: closeAllTips,
+    applyTheme: applyTheme,
+    updateAirgapChip: updateAirgapChip,
+  };
 })();

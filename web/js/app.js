@@ -689,6 +689,7 @@
     if (addrCard) {
       addrCard.hidden = false;
       addrCard.removeAttribute("hidden");
+      addrCard.classList.remove("face-collapsed");
     }
   }
 
@@ -1005,16 +1006,17 @@
   }
 
   function updateAirgapChip() {
+    if (window.HelpUI && window.HelpUI.updateAirgapChip) {
+      window.HelpUI.updateAirgapChip();
+      return;
+    }
     const el = $("chipAirgap");
     if (!el) return;
     const on = typeof navigator !== "undefined" && navigator.onLine;
     el.textContent = on ? "Browser online" : "Browser offline";
-    el.classList.toggle("chip-ok", !!on);
-    el.classList.toggle("chip-bad", !on);
-    el.classList.remove("chip-warn");
-    el.title = on
-      ? "Browser reports online (green). Lab crypto still stays on-page via CSP — click (i) for why this chip exists."
-      : "Browser reports offline (red). Extra air-gap signal, not a guarantee — click (i) for why this chip exists.";
+    el.classList.toggle("chip-warn", !!on);
+    el.classList.toggle("chip-ok", !on);
+    el.classList.remove("chip-bad");
   }
 
   function applyTheme(theme) {
@@ -2169,7 +2171,8 @@
         }
       });
     }
-    if ($("btnTheme")) {
+    if ($("btnTheme") && !$("btnTheme").getAttribute("data-theme-wired")) {
+      $("btnTheme").setAttribute("data-theme-wired", "1");
       $("btnTheme").addEventListener("click", () => {
         const cur = document.documentElement.getAttribute("data-theme") || "dark";
         applyTheme(cur === "dark" ? "light" : "dark");
@@ -2210,6 +2213,38 @@
     window.addEventListener("offline", updateAirgapChip);
     updateAirgapChip();
     initTheme();
+
+    const firstRun = $("firstRunMotion");
+    const dismissFirstRun = (persist) => {
+      if (!firstRun) return;
+      firstRun.classList.add("is-dismissed");
+      firstRun.hidden = true;
+      if (persist) {
+        try { sessionStorage.setItem("bip39lab.firstRunDismissed", "1"); } catch (e) { /* ignore */ }
+      }
+    };
+    try {
+      if (sessionStorage.getItem("bip39lab.firstRunDismissed") === "1") dismissFirstRun(false);
+    } catch (e) { /* ignore */ }
+    if ($("btnDismissFirstRun")) {
+      $("btnDismissFirstRun").addEventListener("click", () => dismissFirstRun(true));
+    }
+    if ($("btnGenerate")) {
+      $("btnGenerate").addEventListener("click", () => dismissFirstRun(true));
+    }
+    if ($("btnDerive")) {
+      $("btnDerive").addEventListener("click", () => dismissFirstRun(true));
+    }
+    document.querySelectorAll(".first-run-choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const fb = $("firstRunFeedback");
+        if (!fb) return;
+        fb.hidden = false;
+        fb.textContent = btn.classList.contains("is-correct")
+          ? "Correct — word 2 is river."
+          : "Not that one — look at word 2 above (river).";
+      });
+    });
 
     const ver = labSiteVersionLabel();
     setStatus("Ready (offline lab " + ver + "). Generate fills the address table automatically.", "");

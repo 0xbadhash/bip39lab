@@ -7,9 +7,11 @@
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="description" content="Educational Shamir secret sharing demo — offline, not SLIP-39." />
   <title>Shamir lab · bip39.catalyxt.xyz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/app.css?v=0.16.92" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div class="app">
         <aside class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -91,6 +93,7 @@
           Educational Shamir only — not SLIP-39.
         </p>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
+          <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
           <button type="button" class="btn secondary btn-sm" data-teach-toggle id="btnTeach" aria-pressed="true">Extra help: On</button>
           <span class="help-tip help-tip-safety" data-term="TEACH">
             <button type="button" class="help-tip-btn" aria-label="About Extra help">i</button>
@@ -107,23 +110,32 @@
           <p class="sub">Educational M-of-N share split · offline · not SLIP-39</p>
         </div>
         <div class="topbar-actions" id="topbarStatusChips">
+          <a class="btn secondary btn-sm v2-bridge-link" href="v2/">V2 tracks →</a>
           <span class="topbar-status">
             <span class="chip" id="chipOffline" title="CSP connect-src none">Offline crypto</span>
+            <span class="help-tip help-tip-safety" data-term="CSP">
+              <button type="button" class="help-tip-btn" aria-label="About offline crypto CSP">i</button>
+              <span class="help-tip-panel" hidden></span>
+            </span>
           </span>
           <span class="topbar-status" id="airgapStatus">
             <span class="chip chip-airgap" id="chipAirgap" title="navigator.onLine">Checking…</span>
+            <span class="help-tip help-tip-safety" data-term="AIRGAP">
+              <button type="button" class="help-tip-btn" aria-label="Why show browser online/offline?">i</button>
+              <span class="help-tip-panel" hidden></span>
+            </span>
           </span>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
         <div class="warn" role="alert" id="shDanger">
           <strong>Educational Shamir (not SLIP-39).</strong>
           Demo only — do <em>not</em> split a real funded recovery phrase here.
           Shares are <strong>not</strong> Trezor/SLIP-39 words and will not restore hardware wallets.
           Prefer audited products for real threshold backups.
           Want the real share-word format for learning? →
-          <a href="slip39.html" id="shLinkSlip39" class="btn secondary btn-sm" style="display:inline-block;margin:0.25rem 0">
+          <a href="slip39.html" id="shLinkSlip39" class="btn secondary btn-sm d-inline-block my-sm">
             Open SLIP-39 lab
           </a>
           (deep-link only — not a 7th sidebar nav item; still educational, not Trezor Suite).
@@ -142,6 +154,7 @@
             (several keys must sign). This page is a math demo only — format is not SLIP-39 and is not audited for real funds;
             the “not for real funds” warning is about compatibility and hardening, not “the math is fake.”
           </p>
+          <div class="table-scroll">
           <table class="compare-table" aria-label="Shamir vs Multisig vs BIP-39">
             <thead>
               <tr>
@@ -172,6 +185,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <p class="control-help">
             <span class="help-tip help-tip-safety" data-term="SHAMIR">
               <button type="button" class="help-tip-btn" aria-label="About Shamir">i</button>

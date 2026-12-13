@@ -243,13 +243,14 @@
   }
 
   function updateAirgapChip() {
+    if (window.HelpUI && window.HelpUI.updateAirgapChip) {
+      window.HelpUI.updateAirgapChip();
+      return;
+    }
     var el = $("chipAirgap");
     if (!el) return;
     var on = typeof navigator !== "undefined" && navigator.onLine;
     el.textContent = on ? "Browser online" : "Browser offline";
-    el.title = on
-      ? "Browser reports online — prefer air-gap for funded practice"
-      : "Browser reports offline";
   }
 
   if (document.readyState === "loading") {

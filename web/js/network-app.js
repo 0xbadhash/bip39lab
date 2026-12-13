@@ -389,13 +389,14 @@
   }
 
   function updateAirgapChip() {
+    if (window.HelpUI && window.HelpUI.updateAirgapChip) {
+      window.HelpUI.updateAirgapChip();
+      return;
+    }
     const el = $("chipAirgap");
     if (!el) return;
     const on = typeof navigator !== "undefined" && navigator.onLine;
     el.textContent = on ? "Browser online" : "Browser offline";
-    el.title = on
-      ? "Browser online — address lookups leave this machine"
-      : "Browser offline — fee/balance fetch will fail until online";
   }
 
   document.addEventListener("DOMContentLoaded", () => {

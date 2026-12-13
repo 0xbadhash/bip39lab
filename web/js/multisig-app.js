@@ -231,7 +231,7 @@
           "<span class=\"help-tip\" data-term=\"ZPUB\">" +
           "<button type=\"button\" class=\"help-tip-btn\" aria-label=\"About zpub\">i</button>" +
           "<span class=\"help-tip-panel\" hidden></span></span>" +
-          "<br /><span class=\"control-help\" style=\"font-weight:400\">Path <code>m/84'/0'/0'</code> · prefix <code>zpub…</code> (SLIP-132). " +
+          "<br /><span class=\"control-help fw-normal\">Path <code>m/84'/0'/0'</code> · prefix <code>zpub…</code> (SLIP-132). " +
           "<strong>Not</strong> a BIP-44 xpub string — wrong prefix breaks imports. " +
           "Why show it? So you recognize what Sparrow/hardware export. " +
           "It is <em>not</em> what Build pastes into the vault script.</span></p>" +
@@ -241,7 +241,7 @@
           "<span class=\"help-tip\" data-term=\"PUBKEY\">" +
           "<button type=\"button\" class=\"help-tip-btn\" aria-label=\"About compressed pubkey\">i</button>" +
           "<span class=\"help-tip-panel\" hidden></span></span>" +
-          "<br /><span class=\"control-help\" style=\"font-weight:400\">Path <code>m/84'/0'/0'/0/0</code> (first receive under that account). " +
+          "<br /><span class=\"control-help fw-normal\">Path <code>m/84'/0'/0'/0/0</code> (first receive under that account). " +
           "This hex (02…/03…) is filled into the public-keys box for the M-of-N vault. " +
           "N of these keys → one shared multisig address after Build.</span></p>" +
           "<div class=\"watch-item-key ms-demo-pub\"></div>";
@@ -300,16 +300,17 @@
   }
 
   function updateAirgapChip() {
+    if (window.HelpUI && window.HelpUI.updateAirgapChip) {
+      window.HelpUI.updateAirgapChip();
+      return;
+    }
     const el = $("chipAirgap");
     if (!el) return;
     const on = typeof navigator !== "undefined" && navigator.onLine;
     el.textContent = on ? "Browser online" : "Browser offline";
-    el.classList.toggle("chip-ok", !!on);
-    el.classList.toggle("chip-bad", !on);
-    el.classList.remove("chip-warn");
-    el.title = on
-      ? "Browser reports online. Multisig crypto still stays on-page via CSP."
-      : "Browser reports offline. Extra air-gap signal, not a guarantee.";
+    el.classList.toggle("chip-warn", !!on);
+    el.classList.toggle("chip-ok", !on);
+    el.classList.remove("chip-bad");
   }
 
   function syncBip67Warn() {

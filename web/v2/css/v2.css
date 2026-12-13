@@ -191,7 +191,7 @@ textarea.out.v2-s39-print {
 .v2-app .sidebar { min-height: 100vh; }
 .v2-mission {
   margin: 0.35rem 0 0.75rem;
-  color: #eef2f7;
+  color: var(--text);
   font-size: 0.82rem;
   line-height: 1.4;
   font-weight: 650;
@@ -601,10 +601,25 @@ textarea.out.v2-s39-print {
   margin-top: 0.25rem;
 }
 .v2-app .sidebar .nav-item:not(.active) {
-  opacity: 0.36;
+  opacity: 0.78;
 }
 .v2-app .sidebar .nav-item:not(.active):hover {
-  opacity: 0.85;
+  opacity: 1;
+}
+.v2-about summary.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.v2-pad select {
+  max-width: 14rem;
 }
 @media (max-width: 900px) {
   .v2-gate-tight { grid-template-columns: 1fr; }
@@ -2552,4 +2567,24 @@ pre.out.msg-warn {
 .v2-storyboard li {
   margin: 0.35rem 0;
   color: var(--fg, #e8e4d9);
+}
+
+@media (max-width: 860px) {
+  .v2-app .sidebar {
+    min-height: 0;
+    height: auto;
+  }
+  .v2-mission {
+    margin: 0.15rem 0 0.35rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

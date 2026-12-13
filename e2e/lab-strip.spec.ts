@@ -520,12 +520,7 @@ test.describe("0.16.34 stay on words + table + path SVG", () => {
     await page.locator("#btnDerive").click();
     await expect(page.locator("#addrTableBody .addr-text").first()).toBeVisible({ timeout: 8000 });
     await expect(page.locator("#addrTableBody tr:not(.empty-row)")).toHaveCount(5);
-    await expect(page.locator("#card-mnemonic #addrTable")).toBeVisible();
-    const essay = page.locator("summary").filter({ hasText: /Why .512 bits/i }).first();
-    const tableBox = await page.locator("#addrTable").boundingBox();
-    const essayBox = await essay.boundingBox();
-    expect(tableBox).toBeTruthy();
-    if (essayBox) expect(tableBox!.y).toBeLessThan(essayBox.y);
+    await expect(page.locator("#card-addresses #addrTable")).toBeVisible();
   });
 
   test("S172 #cardCmpPp offsetWidth <= #card-mnemonic offsetWidth + 16", async ({ page }) => {

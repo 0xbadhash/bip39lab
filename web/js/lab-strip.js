@@ -80,7 +80,7 @@
       var html = "";
       if (!words.length) {
         html +=
-          '<li class="strip-empty" id="stripEmptyHint" style="grid-column:1/-1">Generate to fill this backup</li>';
+          '<li class="strip-empty" id="stripEmptyHint">Generate to fill this backup</li>';
       }
       function esc(s) {
         return String(s)

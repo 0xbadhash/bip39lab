@@ -9,9 +9,11 @@
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://mempool.space; base-uri 'none'; form-action 'none'" />
   <meta name="description" content="bip39lab Network — fees, mempool traffic, address balances (opt-in, address-only)." />
   <title>Network · bip39.catalyxt.xyz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/app.css?v=0.16.92" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div class="app">
         <aside class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -93,6 +95,7 @@
           May contact mempool.space after you opt in.
         </p>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
+          <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
           <button type="button" class="btn secondary btn-sm" data-teach-toggle id="btnTeach" aria-pressed="true">Extra help: On</button>
           <span class="help-tip help-tip-safety" data-term="TEACH">
             <button type="button" class="help-tip-btn" aria-label="About Extra help">i</button>
@@ -109,6 +112,7 @@
           <p class="sub">Public fees, traffic, and address-only balances — not your seed</p>
         </div>
         <div class="topbar-actions" id="topbarStatusChips">
+          <a class="btn secondary btn-sm v2-bridge-link" href="v2/">V2 tracks →</a>
           <span class="topbar-status">
             <span class="chip" id="chipNetOpt" title="This page may contact mempool after you opt in">
               Network opt-in
@@ -116,11 +120,15 @@
           </span>
           <span class="topbar-status" id="airgapStatus">
             <span class="chip chip-airgap" id="chipAirgap" title="navigator.onLine">Checking…</span>
+            <span class="help-tip help-tip-safety" data-term="AIRGAP">
+              <button type="button" class="help-tip-btn" aria-label="Why show browser online/offline?">i</button>
+              <span class="help-tip-panel" hidden></span>
+            </span>
           </span>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
 <div class="card" id="netCardIntro">
           <div class="card-head"><h2>What this page is</h2></div>
           <p class="card-lede">
@@ -213,17 +221,17 @@
               </span>
             </span>
           </label>
-          <p class="control-help teach-only" style="margin-top:0.5rem">
+          <p class="control-help teach-only mt-md">
             Checking balance reveals interest in those addresses to the API host.
           </p>
-          <p class="control-help" id="balGateHint" style="margin-top:0.5rem;color:var(--warn)">
+          <p id="balGateHint" class="control-help mt-md hint-warn">
             Load / Fetch stay <strong>grayed out</strong> until you tick the leak-ack above.
           </p>
-          <div class="row" style="margin-top:0.75rem">
+          <div class="row mt-lg">
             <button type="button" class="btn secondary" id="btnLoadLab" disabled title="Tick the leak-ack checkbox first">Load addresses from Lab (this session)</button>
             <button type="button" class="btn" id="btnFetchBal" disabled title="Tick the leak-ack checkbox first">Fetch balances</button>
           </div>
-          <p class="control-help teach-only" style="margin-top:0.5rem">
+          <p class="control-help teach-only mt-md">
             <strong>0 sats</strong> with status <code>ok</code> means the address is empty (valid). Failures show status <code>unknown</code>/<code>error</code> — never a silent fake zero.
           </p>
           <label class="field" for="balAddrs">Addresses
@@ -247,7 +255,7 @@
               </tbody>
             </table>
           </div>
-          <div class="card-sub" style="margin-top:1rem">
+          <div class="card-sub mt-xl">
             <h3 class="label-row">Private balance via CLI (not this page)
               <span class="help-tip" data-term="KNOTS">
                 <button type="button" class="help-tip-btn" aria-label="About Bitcoin Knots">i</button>

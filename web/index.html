@@ -8,6 +8,7 @@
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="description" content="Offline BIP-39 lab — generate and derive addresses without retaining secrets. Hosted at bip39.catalyxt.xyz." />
   <title>BIP39 Lab · bip39.catalyxt.xyz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://bip39.catalyxt.xyz/" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"BIP39 Lab · bip39.catalyxt.xyz","description":"Offline BIP-39 lab — generate and derive addresses without retaining secrets. Hosted at bip39.catalyxt.xyz.","url":"https://bip39.catalyxt.xyz/"}
@@ -16,6 +17,7 @@
   <link rel="stylesheet" href="css/first-run-motion.css?v=0.16.92" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div class="app">
         <aside class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -96,7 +98,7 @@
           <br />
           Secrets stay in this browser tab only. Prefer an air-gapped machine for real recovery phrases.
           <br />
-          The twelve or twenty-four words are not the label. <a href="https://catalyxt.substack.com/publish/post/218613507" rel="noopener noreferrer">The exchange withdrawal is.</a>
+          The twelve or twenty-four words are not the label. <a href="https://catalyxt.substack.com/p/the-label-is-on-the-withdrawal" rel="noopener noreferrer">The exchange withdrawal is.</a>
         </p>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
           <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
@@ -116,6 +118,7 @@
           <p class="sub" id="panel-sub">Generate, validate, and derive receive addresses — English wordlist only.</p>
         </div>
         <div class="topbar-actions" id="topbarStatusChips">
+          <a class="btn secondary btn-sm v2-bridge-link" href="v2/">V2 tracks →</a>
           <p class="level-change-toast" id="learnLevelToast" hidden role="status" aria-live="polite"></p>
           <span class="topbar-status">
             <span class="chip" id="chipOffline" title="CSP connect-src none">Offline crypto</span>
@@ -134,42 +137,8 @@
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
         <div class="main-work" id="mainWork">
-        <section class="first-run" id="firstRunMotion" aria-label="First-run seed walkthrough">
-          <p class="first-run-kicker">First run · empty vault · mock data · not a real seed</p>
-          <h2>What a seed phrase is</h2>
-          <p class="first-run-body">
-            A seed phrase is a human-readable backup of wallet entropy. Anyone with the phrase can recreate the keys.
-            These twelve words are for teaching only. Generate, Reveal, and Copy on the lab below stay as they are.
-          </p>
-          <ol class="first-run-words">
-            <li><span class="first-run-n">1</span>apple</li>
-            <li><span class="first-run-n">2</span>river</li>
-            <li><span class="first-run-n">3</span>orbit</li>
-            <li><span class="first-run-n">4</span>candle</li>
-            <li><span class="first-run-n">5</span>maple</li>
-            <li><span class="first-run-n">6</span>quiet</li>
-            <li><span class="first-run-n">7</span>falcon</li>
-            <li><span class="first-run-n">8</span>harbor</li>
-            <li><span class="first-run-n">9</span>velvet</li>
-            <li><span class="first-run-n">10</span>prism</li>
-            <li><span class="first-run-n">11</span>jade</li>
-            <li><span class="first-run-n">12</span>lantern</li>
-          </ol>
-          <p class="first-run-note">Example words for teaching only — not entropy, not recoverable.</p>
-          <div class="first-run-verify">
-            <h3>Verify a word (demo)</h3>
-            <p>Which word was in position 2?</p>
-            <div class="first-run-choices">
-              <span class="first-run-choice">orbit</span>
-              <span class="first-run-choice is-correct">river</span>
-              <span class="first-run-choice">maple</span>
-              <span class="first-run-choice">harbor</span>
-            </div>
-          </div>
-        </section>
-
         <div class="warn" role="note" id="labSafetyBanner">
           <strong>Air-gap recommended.</strong>
           Crypto stays in this tab. Progress/theme may be saved in the browser.
@@ -179,6 +148,43 @@
 
         <!-- Panel: Lab -->
         <section id="panel-lab" class="panel active" role="tabpanel">
+          <section class="first-run" id="firstRunMotion" aria-label="First-run seed walkthrough">
+            <div class="first-run-head">
+              <p class="first-run-kicker">First run · empty vault · mock data · not a real seed</p>
+              <button type="button" class="btn secondary btn-sm first-run-dismiss" id="btnDismissFirstRun">Hide intro</button>
+            </div>
+            <h2>What a seed phrase is</h2>
+            <p class="first-run-body">
+              A seed phrase is a human-readable backup of wallet entropy. Anyone with the phrase can recreate the keys.
+              These twelve words are for teaching only. Generate, Reveal, and Copy on the lab below stay as they are.
+            </p>
+            <ol class="first-run-words">
+              <li><span class="first-run-n">1</span>apple</li>
+              <li><span class="first-run-n">2</span>river</li>
+              <li><span class="first-run-n">3</span>orbit</li>
+              <li><span class="first-run-n">4</span>candle</li>
+              <li><span class="first-run-n">5</span>maple</li>
+              <li><span class="first-run-n">6</span>quiet</li>
+              <li><span class="first-run-n">7</span>falcon</li>
+              <li><span class="first-run-n">8</span>harbor</li>
+              <li><span class="first-run-n">9</span>velvet</li>
+              <li><span class="first-run-n">10</span>prism</li>
+              <li><span class="first-run-n">11</span>jade</li>
+              <li><span class="first-run-n">12</span>lantern</li>
+            </ol>
+            <p class="first-run-note">Example words for teaching only — not entropy, not recoverable.</p>
+            <div class="first-run-verify">
+              <h3>Verify a word (demo)</h3>
+              <p>Which word was in position 2?</p>
+              <div class="first-run-choices">
+                <button type="button" class="first-run-choice">orbit</button>
+                <button type="button" class="first-run-choice is-correct">river</button>
+                <button type="button" class="first-run-choice">maple</button>
+                <button type="button" class="first-run-choice">harbor</button>
+              </div>
+              <p class="first-run-feedback" id="firstRunFeedback" aria-live="polite" hidden></p>
+            </div>
+          </section>
           <div class="card card-wide" id="cardOrientation" data-face="starter" hidden>
             <h2>What this is / isn’t</h2>
             <p class="control-help">Shown on first visit only (ack overlay).</p>
@@ -229,12 +235,12 @@
             <!-- Shown after Level is Beginner (and ideally first hour finished) -->
             <div id="firstHourNext" class="first-hour-next face-keep" hidden role="region" aria-label="What to do next">
               <h3 class="first-hour-next-title">You’re a Beginner — what’s next?</h3>
-              <p class="control-help" style="margin:0.35rem 0 0.65rem">
+              <p class="control-help p-copy-gap">
                 Starter lab is collapsed. This face is <strong>Passphrase and entropy</strong> — Q1–Q4
                 (wrong passphrase, under-threshold Shamir, TOO LOW, ~128 bits).
                 Intermediate stays off this face. Raise Level when this chapter is done.
               </p>
-              <div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.65rem">
+              <div class="row row-wrap mt-md">
                 <button type="button" class="btn" id="btnNextGoQuiz" hidden>Go to Q1–Q4</button>
                 <button type="button" class="btn secondary" id="btnNextGoIntermediate">Raise Level to Intermediate</button>
               </div>
@@ -309,23 +315,6 @@
               </span>
               <textarea id="mnemonic" rows="3" spellcheck="false" autocomplete="off"></textarea>
             </label>
-            <div class="table-scroll cols-modern" id="tableScroll" aria-live="polite" hidden>
-              <table class="addr-table" id="addrTable">
-                <thead>
-                  <tr>
-                    <th scope="col" class="col-idx">#</th>
-                    <th scope="col" id="addrColHeader">Address · BIP86 Taproot</th>
-                    <th scope="col" class="col-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="addrTableBody">
-                  <tr class="empty-row">
-                    <td colspan="3">Validate &amp; derive to fill receive addresses.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
             <label class="check"><input type="checkbox" id="hidePrivate" /> Hide private fields</label>
             <div class="row starter-hide" data-private data-level-min="beginner" data-level-hide="1" id="rowSeedAirgap">
               <span class="help-tip action-hover">
@@ -384,13 +373,11 @@
               <div class="pp-strength-bar" aria-hidden="true">
                 <div
                   id="ppStrengthBar"
-                  class="pp-strength-bar-fill pp-tier-empty"
                   role="progressbar"
                   aria-valuemin="0"
                   aria-valuemax="128"
                   aria-valuenow="0"
-                  style="width:0%"
-                ></div>
+                 class="pp-strength-bar-fill pp-tier-empty w-0"></div>
               </div>
               <output
                 id="entropyPassphrase"
@@ -399,7 +386,7 @@
                 data-pp-tier="empty"
                 aria-live="polite"
               >Empty — no extra secret (not the 512-bit PBKDF2 seed size)</output>
-              <p class="hint-tiny teach-only" style="margin:0.35rem 0 0">
+              <p class="hint-tiny teach-only mt-sm">
                 Updates as you type. Longer + mixed characters raise the estimate.
                 This is <strong>not</strong> the BIP-39 seed’s fixed 512-bit PBKDF2 output size.
               </p>
@@ -431,17 +418,17 @@
                 <figure class="beginner-eq" id="beginnerEntropyEq">
                   <div class="beginner-eq-row">
                     <div class="beginner-eq-col">
-                      <img id="beginnerStillKey" src="assets/ds/faces/beginner-key.png" alt="Something you know" width="640" height="640" />
+                      <img id="beginnerStillKey" src="assets/ds/faces/beginner-key.png" alt="Something you know" width="1248" height="832" />
                       <span>Something you know</span>
                     </div>
                     <span class="beginner-eq-op" aria-hidden="true">+</span>
                     <div class="beginner-eq-col">
-                      <img id="beginnerStillDice" src="assets/ds/faces/beginner-dice.png" alt="Randomness (entropy)" width="640" height="640" />
+                      <img id="beginnerStillDice" src="assets/ds/faces/beginner-dice.png" alt="Randomness (entropy)" width="1248" height="832" />
                       <span>Randomness (entropy)</span>
                     </div>
                     <span class="beginner-eq-op" aria-hidden="true">=</span>
                     <div class="beginner-eq-col">
-                      <img id="beginnerStillLock" src="assets/ds/faces/beginner-lock.png" alt="Stronger seed" width="640" height="640" />
+                      <img id="beginnerStillLock" src="assets/ds/faces/beginner-lock.png" alt="Stronger seed" width="1248" height="832" />
                       <span>Stronger seed</span>
                     </div>
                   </div>
@@ -455,11 +442,11 @@
             <span id="quizSummary" class="chip visually-hidden">0 / 4</span>
             <div id="quizHourNext" class="first-hour-next" hidden role="region" aria-label="Next First hour steps">
               <h3 class="first-hour-next-title">Q1–Q4 complete</h3>
-              <p class="control-help" style="margin:0.35rem 0 0.65rem">
-                Next First Hour: <strong>7 Network (optional)</strong> — fees only; understand the leak-ack.
-                Then <strong>8 Raise to Beginner</strong>.
+              <p class="control-help p-copy-gap">
+                Next First Hour: <strong>5 Network (optional)</strong> — fees only; understand the leak-ack.
+                Then <strong>6 Set Beginner</strong>.
               </p>
-              <div class="row" style="flex-wrap:wrap;gap:0.5rem">
+              <div class="row row-wrap">
                 <button type="button" class="btn btn-sm" id="quizHourNextNet">Go to Network</button>
                 <button type="button" class="btn secondary btn-sm" id="quizHourNextBeginner">Jump to Set Beginner</button>
               </div>
@@ -578,7 +565,7 @@
               </div>
             </div>
             </div>
-            <div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem">
+            <div class="row row-wrap mt-lg">
               <button type="button" class="btn secondary btn-sm" id="btnResetQuiz" title="Clear all quiz pass marks in this browser">
                 Reset quiz answers
               </button>
@@ -715,12 +702,12 @@
             </div>
             <div id="intQuizNext" class="first-hour-next" hidden role="region" aria-label="After Intermediate">
               <h3 class="first-hour-next-title">Intermediate self-checks done — what’s next?</h3>
-              <p class="control-help" style="margin:0.35rem 0 0.65rem">
+              <p class="control-help p-copy-gap">
                 Advanced stays off this face until you raise Level.
               </p>
               <button type="button" class="btn" id="btnIntGoAdvanced">Raise Level to Advanced</button>
             </div>
-            <div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem">
+            <div class="row row-wrap mt-lg">
               <button type="button" class="btn secondary btn-sm" id="btnResetIntQuiz" title="Clear Intermediate self-check marks">
                 Reset Intermediate answers
               </button>
@@ -871,7 +858,7 @@
                 </div>
               </div>
             </div>
-            <div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem">
+            <div class="row row-wrap mt-lg">
               <button type="button" class="btn secondary btn-sm" id="btnResetAdvQuiz" title="Clear Advanced self-check marks">
                 Reset Advanced answers
               </button>
@@ -971,7 +958,7 @@
                 <button type="button" class="seg-tab" role="tab" aria-selected="false" data-addr-type="bip49" data-term="BIP49">BIP49 · nested</button>
                 <button type="button" class="seg-tab" role="tab" aria-selected="false" data-addr-type="bip44" data-term="BIP44">BIP44 · legacy</button>
               </div>
-              <p id="addrTypeHelp" class="control-help is-compact label-row" style="flex-wrap:wrap;gap:0.35rem">
+              <p id="addrTypeHelp" class="control-help is-compact label-row row-wrap-tight">
                 <span id="addrTypeHelpText"><strong>BIP-86 Taproot (bc1p…)</strong> — default modern receive style in this lab — set by these tabs. Path <code>m/86'/…</code>.</span>
                 <span class="help-tip" id="addrTypeLiveTip" data-term="BIP86">
                   <button type="button" class="help-tip-btn" id="addrTypeLiveTipBtn" aria-label="About current address type">i</button>
@@ -997,6 +984,23 @@
 
             <p id="derivePathSummary" class="path-summary" aria-live="polite"></p>
             <p id="deriveStatusPlain" class="status-plain" aria-live="polite"></p>
+            <div class="table-scroll cols-modern" id="tableScroll" aria-live="polite" hidden>
+              <table class="addr-table" id="addrTable">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-idx">#</th>
+                    <th scope="col" id="addrColHeader">Address · BIP86 Taproot</th>
+                    <th scope="col" class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="addrTableBody">
+                  <tr class="empty-row">
+                    <td colspan="3">Validate &amp; derive to fill receive addresses.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
             <details class="help-fold teach-only">
               <summary>Copy &amp; QR tips</summary>
               <p class="control-help copy-hint">
@@ -1038,17 +1042,17 @@
 
         <!-- Panel: Tools -->
         <section id="panel-tools" class="panel" role="tabpanel" hidden>
-          <p class="control-help" style="margin:0 0 0.75rem">
+          <p class="control-help mb-md">
             <strong>Toolbox, not a pipeline.</strong>
             Cards work independently. Some actions (compare, descriptors) use the Lab phrase if set, or
             <strong>auto-generate a throwaway test phrase</strong> so you need not visit Lab first —
             that is intentional demo material, not imported from elsewhere.
           </p>
-          <p class="control-help" style="margin:0 0 0.75rem">
+          <p class="control-help mb-md">
             <strong>Phrase source:</strong>
             Lab mnemonic wins when it is a valid BIP-39 phrase in this tab’s memory.
             If empty/invalid (including after <strong>Clear secrets</strong> on Lab), Tools generates a new throwaway phrase into Lab and labels results
-            <span class="chip chip-warn" style="vertical-align:middle">TEST DATA</span>
+            <span class="chip chip-warn va-mid">TEST DATA</span>
             — never assume results still use a phrase you cleared.
           </p>
           <p class="control-help teach-only" id="toolsTeachLine">
@@ -1067,7 +1071,7 @@
               A path is a folder on the same phrase. Change the folder, the address changes. The words do not.
             </p>
             <p class="hour-path-line" id="hourPathLine">
-              m / 84h / 0h / 0h /
+              m / 86h / 1h / 0h /
               <button type="button" class="btn secondary btn-sm" id="pathPlayChange" data-change="0">0 receive</button>
               /
               <button type="button" class="btn secondary btn-sm" id="pathPlayIndex" data-index="0">index 0</button>
@@ -1083,20 +1087,20 @@
                 <text x="60" y="61" fill="var(--muted, #8b9bb0)" font-size="13">m/44h/…   1…     legacy</text>
                 <rect x="48" y="80" width="480" height="32" rx="6" fill="var(--panel-2, #1c2533)" stroke="var(--border, #2a3545)" />
                 <text x="60" y="101" fill="var(--muted, #8b9bb0)" font-size="13">m/49h/…   3…     nested</text>
-                <rect x="48" y="120" width="480" height="32" rx="6" fill="var(--accent-soft, rgba(61,139,253,0.14))" stroke="var(--accent, #3d8bfd)" />
-                <text x="60" y="141" fill="var(--text, #eef2f7)" font-size="13" font-weight="700">m/84h/…   bc1q   native segwit  · default</text>
-                <rect x="48" y="160" width="480" height="32" rx="6" fill="var(--panel-2, #1c2533)" stroke="var(--border, #2a3545)" />
-                <text x="60" y="181" fill="var(--muted, #8b9bb0)" font-size="13">m/86h/…   bc1p   taproot</text>
+                <rect x="48" y="120" width="480" height="32" rx="6" fill="var(--panel-2, #1c2533)" stroke="var(--border, #2a3545)" />
+                <text x="60" y="141" fill="var(--muted, #8b9bb0)" font-size="13">m/84h/…   bc1q   native segwit</text>
+                <rect x="48" y="160" width="480" height="32" rx="6" fill="var(--accent-soft, rgba(61,139,253,0.14))" stroke="var(--accent, #3d8bfd)" />
+                <text x="60" y="181" fill="var(--text, #eef2f7)" font-size="13" font-weight="700">m/86h/…   bc1p   taproot  · default</text>
               </svg>
               <figcaption id="pathBipCaption" class="control-help">
-                Same words. Different BIP = different address shape. This lab defaults to BIP84 (bc1q).
+                Same words. Different BIP = different address shape. This lab defaults to BIP86 Taproot (bc1p / tb1p).
               </figcaption>
             </figure>
             <p class="control-help">
               <strong>What this is:</strong> a <em>derivation path</em> is the folder path inside your seed tree
               that produces one receive (or change) address. It is <strong>not</strong> the seed itself —
               only “which branch” of
-              <span class="label-row" style="display:inline-flex;align-items:center;gap:0.25rem;vertical-align:middle">
+              <span class="label-row inline-flex-row">
                 BIP-32 HD keys
                 <span class="help-tip" data-term="BIP32">
                   <button type="button" class="help-tip-btn" aria-label="About BIP-32 HD keys">i</button>
@@ -1109,11 +1113,12 @@
               Change <strong>Lab</strong> controls (address-type tabs, network, account, change, count) and this card updates live.
               Hardened levels end with <code>'</code> (purpose, coin, account). The last number is the address index (0, 1, 2…).
             </p>
-            <p class="control-help" style="margin:0.35rem 0 0.25rem"><strong>Full path for index 0</strong> (first address of this branch)</p>
-            <pre class="out" id="pathPlayOut" style="font-size:1.05rem;font-weight:650;letter-spacing:0.02em">m/86'/0'/0'/0/0</pre>
+            <p class="control-help my-sm"><strong>Full path for index 0</strong> (first address of this branch)</p>
+            <pre id="pathPlayOut" class="out out-path-main">m/86'/0'/0'/0/0</pre>
             <p class="control-help" id="pathPlayRange">Address indices in the Lab table: 0 … 0</p>
 
-            <table class="compare-table" id="pathPlayTable" aria-label="Path levels explained">
+            <div class="table-scroll">
+<table class="compare-table" id="pathPlayTable" aria-label="Path levels explained">
               <thead>
                 <tr>
                   <th scope="col">Level</th>
@@ -1131,7 +1136,7 @@
                   <th scope="row">purpose'</th>
                   <td id="pathCellPurpose">86'</td>
                   <td>
-                    <span class="label-row" style="align-items:flex-start;gap:0.35rem">
+                    <span class="label-row align-start row-wrap-tight">
                       <span id="pathCellPurposeWhy">BIP-86 Taproot (bc1p…) — default modern receive style in this lab — set by Lab address-type tabs</span>
                       <span class="help-tip" id="pathPurposeHelpTip" data-term="BIP86">
                         <button type="button" class="help-tip-btn" id="pathPurposeHelpBtn" aria-label="About this address style (BIP purpose)">i</button>
@@ -1162,8 +1167,9 @@
                 </tr>
               </tbody>
             </table>
-            <p class="control-help" id="pathPlayHelp" style="margin-top:0.65rem">—</p>
-            <div class="row" style="margin-top:0.5rem">
+</div>
+            <p id="pathPlayHelp" class="control-help mt-lg">—</p>
+            <div class="row mt-md">
               <button type="button" class="btn" id="btnPathToggleChange">
                 Toggle receive / change
               </button>
@@ -1188,15 +1194,15 @@
 
             <div class="cmp-step" data-ent-step="1">
               <h3 class="cmp-step-title">Step 1 — Collect practice rolls</h3>
-              <p class="control-help teach-only" style="margin-top:0">
+              <p class="control-help teach-only mt-0">
                 Each d6 ≈ 2.58 bits · each coin flip = 1 bit (estimate). Real 12-word BIP-39 needs
                 <strong>128 bits</strong> of good entropy; 24-word needs <strong>256</strong>.
               </p>
-              <p class="control-help" style="margin:0.25rem 0 0.5rem">
-                <span class="chip chip-warn" style="vertical-align:middle">Simulated rolls</span>
+              <p class="control-help mt-xs mb-sm">
+                <span class="chip chip-warn va-mid">Simulated rolls</span>
                 Buttons use the browser’s <code>Math.random</code> — <strong>not</strong> physical dice/coins and not OS CSPRNG.
               </p>
-              <div class="row" style="flex-wrap:wrap;gap:0.5rem;margin-top:0.35rem">
+              <div class="row row-wrap mt-sm">
                 <button type="button" class="btn secondary" id="btnDice" title="Simulated d6 (Math.random) — practice only">Roll d6 (simulated)</button>
                 <button type="button" class="btn secondary" id="btnCoin" title="Simulated coin (Math.random) — practice only">Flip coin (simulated)</button>
                 <button type="button" class="btn secondary" id="btnDice10" title="Ten simulated d6 at once — practice only">+10 d6 (fast)</button>
@@ -1210,9 +1216,9 @@
               </p>
             </div>
 
-            <div class="cmp-step" data-ent-step="2" style="margin-top:1rem">
+            <div data-ent-step="2" class="cmp-step mt-xl">
               <h3 class="cmp-step-title">Step 2 — Choose practice length, then build words</h3>
-              <p class="control-help" style="margin-top:0">
+              <p class="control-help mt-0">
                 We hash the roll log (SHA-256) and turn it into BIP-39 words so you can <em>see a phrase</em>.
                 That is <strong>not</strong> the same as having 128 bits of real entropy from the pad.
               </p>
@@ -1230,10 +1236,11 @@
               </div>
             </div>
 
-            <div id="entPadSeedBox" class="warn" hidden style="margin-top:1rem" role="status">
-              <h3 class="cmp-step-title" style="margin-top:0">Step 3 — Result (practice only)</h3>
-              <p id="entPadSeedWarn" style="margin:0 0 0.5rem"><strong>PRACTICE ONLY — do not fund these words.</strong></p>
-              <table class="compare-table" id="entPadBitsTable" aria-label="Entropy bit comparison">
+            <div id="entPadSeedBox" hidden role="status" class="warn mt-xl">
+              <h3 class="cmp-step-title mt-0">Step 3 — Result (practice only)</h3>
+              <p id="entPadSeedWarn" class="mb-sm"><strong>PRACTICE ONLY — do not fund these words.</strong></p>
+              <div class="table-scroll">
+<table class="compare-table" id="entPadBitsTable" aria-label="Entropy bit comparison">
                 <thead>
                   <tr>
                     <th scope="col">What we compare</th>
@@ -1255,16 +1262,17 @@
                   </tr>
                 </tbody>
               </table>
-              <p class="control-help" id="entPadSeedNote" style="margin:0.5rem 0">—</p>
+</div>
+              <p id="entPadSeedNote" class="control-help my-md">—</p>
               <label class="field" for="entPadSeedWords">Practice words (throwaway — not a wallet backup)
                 <textarea id="entPadSeedWords" rows="3" readonly spellcheck="false" autocomplete="off" placeholder="Click “Build practice seed from pad” after Step 1"></textarea>
               </label>
-              <div class="row" style="flex-wrap:wrap;gap:0.5rem">
+              <div class="row row-wrap">
                 <button type="button" class="btn secondary" id="btnEntToLab" title="Optional: paste practice words into Lab for more demos">
                   Optional: put practice words on Lab tab
                 </button>
               </div>
-              <p class="control-help teach-only" style="margin:0.5rem 0 0">
+              <p class="control-help teach-only mt-md">
                 For a <em>proper</em> random demo phrase, use Lab → <strong>Generate</strong> (OS CSPRNG) instead of this pad.
               </p>
             </div>
@@ -1286,13 +1294,13 @@
 
             <div class="cmp-step" data-cmp-step="1">
               <h3 class="cmp-step-title">Step 1 — Mnemonic (the seed words)</h3>
-              <p class="control-help teach-only" style="margin-top:0">
+              <p class="control-help teach-only mt-0">
                 Source is the same field as Lab tab (<code>#mnemonic</code>). Crypto stays in this tab.
                 Progress/theme may be saved. Addresses leave only if you opt in on Network.
               </p>
-              <p id="cmpMnSource" class="control-help" style="margin:0.35rem 0">Source: —</p>
-              <pre class="out" id="cmpMnPreview" style="white-space:pre-wrap;word-break:break-word">—</pre>
-              <div class="row" style="flex-wrap:wrap;gap:0.5rem">
+              <p id="cmpMnSource" class="control-help my-sm">Source: —</p>
+              <pre id="cmpMnPreview" class="out out-wrap">—</pre>
+              <div class="row row-wrap">
                 <button type="button" class="btn secondary" id="btnCmpUseLab" title="Refresh preview from Lab mnemonic field">
                   Use / refresh Lab phrase
                 </button>
@@ -1302,14 +1310,14 @@
               </div>
             </div>
 
-            <div class="cmp-step" data-cmp-step="2" style="margin-top:1rem">
+            <div data-cmp-step="2" class="cmp-step mt-xl">
               <h3 class="cmp-step-title">Step 2 — Two passphrases to try</h3>
-              <p class="control-help teach-only" style="margin-top:0">
+              <p class="control-help teach-only mt-0">
                 Leave A empty (no passphrase vault) and put something in B (e.g. <code>test</code>) to see addresses diverge.
                 Fields are plain text here so you can see what you typed (Lab’s passphrase field stays password-masked).
                 <strong>Shoulder-surf:</strong> anyone looking at your screen can read A/B — fine for throwaway demos, not for real secrets.
               </p>
-              <div class="fields-inline" style="align-items:flex-start">
+              <div class="fields-inline align-start">
                 <label class="field" for="cmpPpA">Passphrase A
                   <input id="cmpPpA" type="text" autocomplete="off" spellcheck="false" placeholder="(empty = no passphrase)" />
                 </label>
@@ -1319,16 +1327,17 @@
               </div>
             </div>
 
-            <div class="cmp-step" data-cmp-step="3" style="margin-top:1rem">
+            <div data-cmp-step="3" class="cmp-step mt-xl">
               <h3 class="cmp-step-title">Step 3 — Compare first receive address</h3>
-              <p class="control-help" id="cmpPathHint" style="margin-top:0">
+              <p id="cmpPathHint" class="control-help mt-0">
                 Uses Lab’s current network, account, change, and <strong>active address type</strong> (tabs on Lab), index 0 only.
               </p>
               <div class="row">
                 <button type="button" class="btn" id="btnCmpPp">Compare A vs B at index 0</button>
               </div>
-              <div id="cmpPpResult" class="cmp-result" style="margin-top:0.75rem" hidden>
-                <table class="compare-table" id="cmpPpTable" aria-label="Passphrase compare result">
+              <div id="cmpPpResult" hidden class="cmp-result mt-lg">
+                <div class="table-scroll">
+<table class="compare-table" id="cmpPpTable" aria-label="Passphrase compare result">
                   <thead>
                     <tr>
                       <th scope="col">Side</th>
@@ -1349,7 +1358,8 @@
                     </tr>
                   </tbody>
                 </table>
-                <p id="cmpPpVerdict" class="status" role="status" style="margin-top:0.5rem">—</p>
+</div>
+                <p id="cmpPpVerdict" role="status" class="status mt-md">—</p>
               </div>
               <pre class="out" id="cmpPpOut" hidden aria-hidden="true">—</pre>
             </div>
@@ -1394,25 +1404,25 @@
               in stages by different people or devices. This card only <strong>parses structure offline</strong>
               (magic + key/value maps). It <strong>never signs, never finalizes, never broadcasts</strong>.
             </p>
-            <details class="help-fold teach-only" id="psbtTeachWhy" style="margin:0.5rem 0 0.75rem">
+            <details id="psbtTeachWhy" class="help-fold teach-only p-fold-gap">
               <summary>When does a “partial” transaction make sense? (teach)</summary>
-              <div class="control-help" style="margin-top:0.5rem">
-                <p style="margin:0 0 0.5rem">
+              <div class="control-help mt-md">
+                <p class="mb-sm">
                   A normal on-chain tx is either fully signed and valid, or not. Real wallets often
                   <strong>cannot finish signing in one place</strong>:
                 </p>
-                <ul style="margin:0 0 0.5rem;padding-left:1.2rem">
+                <ul class="list-indented">
                   <li><strong>Multisig (M-of-N)</strong> — cosigner A signs their input/partial, then B (and C…) each add their signature before anyone can broadcast. Same idea as Multisig page, but for a spend, not just an address.</li>
                   <li><strong>Hardware wallet / air-gap</strong> — hot software builds the PSBT; cold device adds signatures without ever seeing the seed on the internet machine.</li>
                   <li><strong>Multi-device custody</strong> — policy “phone proposes, HWW signs” or “two companies must both sign”.</li>
                   <li><strong>Coordination</strong> — CoinJoin / collaborative constructs (advanced) pass incomplete packages between participants.</li>
                 </ul>
-                <p style="margin:0 0 0.5rem">
+                <p class="mb-sm">
                   <strong>Lifecycle (this lab only does step “inspect”):</strong>
                   create unsigned PSBT → pass to signer(s) → each adds partial sigs → combine → finalize → broadcast.
                   Partial signatures exist so work can move <em>between trust boundaries</em> without handing over full keys.
                 </p>
-                <p style="margin:0">
+                <p class="m-0">
                   <strong>Why you cannot “generate a real spend” here:</strong> building a funded PSBT needs real UTXOs and keys.
                   Below are <strong>synthetic samples</strong> with valid <code>psbt\xff</code> framing so you can see the inspector’s educational parse — not demo money, not network activity.
                 </p>
@@ -1427,7 +1437,7 @@
             <label class="field" for="psbtIn">PSBT text (filled by samples or paste)
               <textarea id="psbtIn" rows="3" spellcheck="false" autocomplete="off" placeholder="Click a sample below, or paste cHNidP8…"></textarea>
             </label>
-            <div class="row" style="flex-wrap:wrap;gap:0.5rem">
+            <div class="row row-wrap">
               <button type="button" class="btn secondary" id="btnPsbtSampleMinimal" title="Fills a minimal PSBT and inspects it">
                 1 · Load &amp; inspect: minimal
               </button>
@@ -1441,8 +1451,8 @@
                 3 · Inspect again
               </button>
             </div>
-            <p class="control-help teach-only" id="psbtStory" hidden style="margin-top:0.65rem"></p>
-            <p class="control-help" style="margin:0.5rem 0 0.25rem"><strong>Inspector result</strong> (structure only)</p>
+            <p id="psbtStory" hidden class="control-help teach-only mt-lg"></p>
+            <p class="control-help p-result-head"><strong>Inspector result</strong> (structure only)</p>
             <pre class="out" id="psbtOut">Click sample 1 or 2 (fills + inspects), or paste then click 3 · Inspect again.</pre>
           </div>
 
@@ -1466,7 +1476,7 @@
             <label class="field" for="descExplainIn">Descriptor text
               <textarea id="descExplainIn" rows="3" spellcheck="false" autocomplete="off" placeholder="wpkh(zpub…/0/*)#checksum"></textarea>
             </label>
-            <div class="row" style="flex-wrap:wrap;gap:0.5rem">
+            <div class="row row-wrap">
               <button type="button" class="btn secondary" id="btnDescExample" title="Fill a public educational example into the box">
                 1 · Load example
               </button>
@@ -1474,13 +1484,13 @@
                 2 · Explain
               </button>
             </div>
-            <p class="control-help" style="margin:0.5rem 0 0.25rem"><strong>Explain result</strong></p>
+            <p class="control-help p-result-head"><strong>Explain result</strong></p>
             <pre class="out" id="descExplainOut">Load example first, then Explain — or paste a public descriptor and Explain.</pre>
           </div>
 
           <details class="help-fold teach-only" id="tools-shortcuts">
             <summary>Optional keyboard shortcuts (power users)</summary>
-            <p class="control-help" style="margin-top:0.5rem">
+            <p class="control-help mt-md">
               Only when focus is <strong>not</strong> in an input/textarea (so typing is never stolen).
               Most people can ignore this card and use the buttons.
             </p>

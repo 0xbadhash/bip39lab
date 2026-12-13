@@ -7,9 +7,11 @@
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="description" content="SLIP-39 lab — Trezor-shaped share words for learning only. Offline. Not for funded wallets." />
   <title>SLIP-39 lab · bip39.catalyxt.xyz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/app.css?v=0.16.92" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div class="app">
         <aside class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -91,6 +93,7 @@
           SLIP-39 lab only — not Trezor Suite.
         </p>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
+          <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
           <button type="button" class="btn secondary btn-sm" data-teach-toggle id="btnTeach" aria-pressed="true">Extra help: On</button>
           <span class="help-tip help-tip-safety" data-term="TEACH">
             <button type="button" class="help-tip-btn" aria-label="About Extra help">i</button>
@@ -107,16 +110,25 @@
           <p class="sub">Trezor-shaped share mnemonics · offline · educational</p>
         </div>
         <div class="topbar-actions" id="topbarStatusChips">
+          <a class="btn secondary btn-sm v2-bridge-link" href="v2/">V2 tracks →</a>
           <span class="topbar-status">
             <span class="chip" id="chipOffline" title="CSP connect-src none">Offline crypto</span>
+            <span class="help-tip help-tip-safety" data-term="CSP">
+              <button type="button" class="help-tip-btn" aria-label="About offline crypto CSP">i</button>
+              <span class="help-tip-panel" hidden></span>
+            </span>
           </span>
           <span class="topbar-status" id="airgapStatus">
             <span class="chip chip-airgap" id="chipAirgap" title="navigator.onLine">Checking…</span>
+            <span class="help-tip help-tip-safety" data-term="AIRGAP">
+              <button type="button" class="help-tip-btn" aria-label="Why show browser online/offline?">i</button>
+              <span class="help-tip-panel" hidden></span>
+            </span>
           </span>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
         <div class="warn" role="alert" id="s39Danger">
           <strong>SLIP-39 lab (Trezor-shaped format) — educational only.</strong>
           Compare BIP-39, educational Shamir hex shares, and the SLIP-39 word model.
@@ -130,6 +142,7 @@
             Three different backup models. This lab shell names the <strong>SLIP-39 word format</strong>
             so you can feel the difference — product promise stays <em>lab</em>, not “restore my Trezor.”
           </p>
+          <div class="table-scroll">
           <table class="compare-table" aria-label="BIP-39 vs educational Shamir vs SLIP-39" id="s39CompareTable">
             <thead>
               <tr>
@@ -178,6 +191,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
 
         <div class="card card-wide" id="s39CardDemo">
@@ -200,7 +214,7 @@
                 <option value="3of5">3-of-5</option>
               </select>
             </label>
-            <label class="field" for="s39Passphrase">
+            <label class="field field-grow" for="s39Passphrase">
               <span>Passphrase (split)</span>
               <input id="s39Passphrase" type="text" autocomplete="off" spellcheck="false"
                 placeholder="optional; empty default" />
@@ -214,19 +228,19 @@
           <p id="s39Status" class="status" role="status">—</p>
           <div id="s39Shares" class="shamir-shares" aria-live="polite"></div>
 
-          <div class="card-head" style="margin-top:1rem"><h3>Combine shares</h3></div>
+          <div class="card-head mt-xl"><h3>Combine shares</h3></div>
           <label class="field" for="s39CombineIn">
             <span>Share mnemonics (one per line; need M lines)</span>
             <textarea id="s39CombineIn" rows="4" spellcheck="false" autocomplete="off"
               placeholder="Paste M share mnemonics, one per line"></textarea>
           </label>
           <div class="row fields-inline">
-            <label class="field" for="s39PassphraseCombine">
+            <label class="field field-grow" for="s39PassphraseCombine">
               <span>Passphrase (combine)</span>
               <input id="s39PassphraseCombine" type="text" autocomplete="off" spellcheck="false"
                 placeholder="must match split passphrase" />
             </label>
-            <label class="field" for="s39Expected">
+            <label class="field field-grow" for="s39Expected">
               <span>Expected master hex (optional match)</span>
               <input id="s39Expected" type="text" autocomplete="off" spellcheck="false"
                 placeholder="filled after split" />
@@ -249,7 +263,7 @@
           </p>
           <div class="warn" id="s39GroupDiagram" role="img" aria-label="Multi-group conceptual diagram">
             <strong>Example multi-group policy (diagram only — not a live split):</strong>
-            <ul class="s39-group-list" style="margin:0.5rem 0 0;padding-left:1.25rem">
+            <ul class="s39-group-list list-indented mt-md">
               <li data-group="1"><strong>Group 1:</strong> <em>1-of-1</em> “owner” share</li>
               <li data-group="2"><strong>Group 2:</strong> <em>2-of-3</em> “heirs” shares</li>
               <li data-policy>
@@ -259,7 +273,7 @@
               </li>
             </ul>
           </div>
-          <div class="row" style="margin-top:0.75rem">
+          <div class="row mt-lg">
             <button type="button" class="btn secondary" id="btnS39WrongPp">
               Run wrong-passphrase demo
             </button>

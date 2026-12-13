@@ -10,18 +10,12 @@
     <loc>https://bip39.catalyxt.xyz/multisig.html</loc>
   </url>
   <url>
-    <loc>https://bip39.catalyxt.xyz/multisig/</loc>
-  </url>
-  <url>
     <loc>https://bip39.catalyxt.xyz/shamir.html</loc>
   </url>
   <url>
-    <loc>https://bip39.catalyxt.xyz/shamir/</loc>
+    <loc>https://bip39.catalyxt.xyz/slip39.html</loc>
   </url>
   <url>
     <loc>https://bip39.catalyxt.xyz/network.html</loc>
-  </url>
-  <url>
-    <loc>https://bip39.catalyxt.xyz/network/</loc>
   </url>
 </urlset>

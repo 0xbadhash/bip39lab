@@ -332,8 +332,8 @@ test.describe("First Hour real loop", () => {
     await page.reload();
     await page.locator("#learnLevel").selectOption("beginner");
     await expect(page.locator("#quizHourNext")).toBeVisible();
-    await expect(page.locator("#quizHourNext")).toContainText(/7 Network/i);
-    await expect(page.locator("#quizHourNext")).toContainText(/8 Raise to Beginner/i);
+    await expect(page.locator("#quizHourNext")).toContainText(/5 Network/i);
+    await expect(page.locator("#quizHourNext")).toContainText(/6 Set Beginner/i);
     await page.locator('#firstHourList [data-hour-step="h6"]').click();
     await expect(page.locator("#cardQuiz")).toBeVisible();
   });
