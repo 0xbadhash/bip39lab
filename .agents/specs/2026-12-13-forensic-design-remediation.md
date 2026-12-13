@@ -27,8 +27,9 @@ A forensic audit of `https://bip39.catalyxt.xyz` (v1 rooms + `/v2/`) identified 
 
 ## Grill-me
 
-- **Scope:** User requested all 5 forensic design remediation tracks (`do 1-5`) and `full ship FSM`.
-- **Risk:** Low (two-way static web CSS/HTML/JS + E2E test alignment; no crypto/schema/API changes).
+- **Q:** Which remediation tracks are in scope? **A:** All 5 tracks from the forensic audit (`do 1-5`: CSP inline styles, Lab UX, nav/mobile/V2 filters, theme/contrast/airgap, routes/mocks/favicon/copy).
+- **Q:** Should V2's version stamp (`0.17.140-v2`) or crypto logic change? **A:** No; V2's dual-stamp and all cryptographic derivation stay untouched.
+- **Q:** How are `/multisig/`, `/shamir/`, `/network/` handled without root nginx reload? **A:** Clean meta-refresh stubs in `web/` plus 301 rules in `deploy/nginx-bip39.catalyxt.xyz.conf` for optional host sync.
 
 ## Verification
 
