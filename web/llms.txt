@@ -4,6 +4,7 @@
 
 - [Home](https://bip39.catalyxt.xyz/)
 - [V2 use-case tracks](https://bip39.catalyxt.xyz/v2/)
+- [V3 Custody Flight Simulator](https://bip39.catalyxt.xyz/v3/)
 - [Multisig room](https://bip39.catalyxt.xyz/multisig.html)
 - [Shamir room](https://bip39.catalyxt.xyz/shamir.html)
 - [Network room](https://bip39.catalyxt.xyz/network.html)

@@ -117,6 +117,15 @@ web_e2e:
       playwright: e2e/site-chrome.spec.ts
       scenarios:
         - { id: parity, name: "S36–S40 chrome", steps: ["6-nav labels", "CSP", "aria-current", "branding"] }
+    - id: v3
+      order: 7
+      path: /v3/
+      title: V3 Custody Flight Simulator
+      playwright: e2e/v3.spec.ts
+      scenarios:
+        - { id: shell, name: "V3-S1–S3 shell & HUD", steps: ["CSP", "36 UCs", "RAM HUD", "Clear secrets"] }
+        - { id: sims, name: "V3-S4–S8 simulators", steps: ["W1-8 labs", "BIP-85", "SeedXOR", "Timelock"] }
+        - { id: mastery, name: "V3-S9–S12 boss & blueprint", steps: ["Boss W1", "Cmd+K", "Tree/Blueprint/Drill", "Mobile"] }
 
 vault:
   enabled: true

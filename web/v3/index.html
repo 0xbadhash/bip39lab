@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://mempool.space; base-uri 'none'; form-action 'none'" />
+  <meta name="description" content="bip39lab V3 — Bitcoin Custody Flight Simulator: 36 interactive use cases across 8 worlds, 8 boss incidents, skill tree, custody blueprint, and 3-minute drill." />
+  <title>BIP39 Lab V3 · Custody Flight Simulator</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://bip39.catalyxt.xyz/v3/" />
+  <link rel="stylesheet" href="../css/app.css?v=0.17.0" />
+  <link rel="stylesheet" href="css/v3.css?v=0.17.0-v3" />
+</head>
+<body>
+  <a class="skip-link" href="#v3Root">Skip to simulator</a>
+  <div class="app v3-app">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">39</div>
+        <div>
+          <div class="brand-title">bip39lab</div>
+          <div class="brand-sub">V3 Flight Simulator</div>
+        </div>
+      </div>
+
+      <nav class="nav v3-nav" aria-label="V3 Views">
+        <button type="button" class="nav-item v3-nav-btn active" data-v3-view="home">
+          <span class="nav-step">1</span>
+          <span class="nav-label"><strong>Worlds &amp; Playlists</strong><small>36 missions · 8 bosses</small></span>
+        </button>
+        <button type="button" class="nav-item v3-nav-btn" data-v3-view="tree">
+          <span class="nav-step">2</span>
+          <span class="nav-label"><strong>Skill Tree</strong><small>Connected mastery map</small></span>
+        </button>
+        <button type="button" class="nav-item v3-nav-btn" data-v3-view="blueprint">
+          <span class="nav-step">3</span>
+          <span class="nav-label"><strong>Custody Blueprint</strong><small>Non-secret plan export</small></span>
+        </button>
+        <button type="button" class="nav-item v3-nav-btn" data-v3-view="drill">
+          <span class="nav-step">4</span>
+          <span class="nav-label"><strong>3-Min Drill</strong><small>Timed retention test</small></span>
+        </button>
+      </nav>
+
+      <div class="v3-side-divider">Sandbox Instruments</div>
+      <nav class="nav v3-sandbox-nav" aria-label="Classic Rooms">
+        <a class="nav-item" href="../index.html"><span class="nav-step">L</span><span class="nav-label"><strong>Classic Lab</strong><small>Generate / derive</small></span></a>
+        <a class="nav-item" href="../multisig.html"><span class="nav-step">M</span><span class="nav-label"><strong>Multisig</strong><small>M-of-N P2SH/P2WSH</small></span></a>
+        <a class="nav-item" href="../shamir.html"><span class="nav-step">S</span><span class="nav-label"><strong>Shamir</strong><small>GF(256) split</small></span></a>
+        <a class="nav-item" href="../slip39.html"><span class="nav-step">3</span><span class="nav-label"><strong>SLIP-39</strong><small>Mnemonic shares</small></span></a>
+        <a class="nav-item" href="../network.html"><span class="nav-step">N</span><span class="nav-label"><strong>Network</strong><small>Opt-in mempool</small></span></a>
+        <a class="nav-item" href="../v2/"><span class="nav-step">V2</span><span class="nav-label"><strong>Legacy V2</strong><small>Frozen tracks</small></span></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="site-version-chip" data-v3-version>v0.17.0-v3</span>
+        <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
+          <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar v3-topbar">
+        <div class="v3-topbar-left">
+          <h1 id="v3PageTitle">Custody Flight Simulator</h1>
+          <p class="sub" id="v3PageSub">Break it first, see why, prove it, advance.</p>
+        </div>
+        <div class="topbar-actions v3-topbar-actions">
+          <button type="button" class="btn secondary btn-sm" id="v3CmdBtn" title="Quick Jump (Cmd+K or /)">Quick Jump <kbd>⌘K</kbd></button>
+          <details class="v3-about">
+            <summary class="btn secondary btn-sm">Is / Isn't</summary>
+            <div class="v3-about-pop">
+              <p><strong>This is:</strong> An offline custody flight simulator. Progress &amp; non-secret blueprint choices save locally; secrets stay in RAM only.</p>
+              <p><strong>This is not:</strong> A real wallet. Never type a funded recovery phrase here.</p>
+            </div>
+          </details>
+          <button type="button" class="btn secondary btn-sm" id="v3ResetProgress" title="Reset mastery checkmarks and drill best score">Reset progress</button>
+          <button type="button" class="btn danger btn-sm" id="v3ClearSecrets">Clear secrets</button>
+        </div>
+      </header>
+
+      <div class="v3-safety-strip" id="v3SafetyStrip" role="note">
+        <span class="chip chip-ok">Offline RAM Vault</span>
+        <span>Practice simulator only — never enter a real funded recovery phrase.</span>
+      </div>
+
+      <main class="content v3-content" id="v3Root" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="v3CmdModal" class="v3-modal" hidden role="dialog" aria-modal="true" aria-labelledby="v3CmdTitle">
+    <div class="v3-modal-card">
+      <div class="v3-modal-head">
+        <h2 id="v3CmdTitle">Quick Jump</h2>
+        <button type="button" class="btn secondary btn-sm" id="v3CmdClose">Esc</button>
+      </div>
+      <input type="search" id="v3CmdInput" class="v3-cmd-input" placeholder="Search 36 use cases, 8 worlds, 8 bosses, playlists, or glossary…" autocomplete="off" />
+      <div id="v3CmdResults" class="v3-cmd-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <div id="v3QrModal" class="v3-modal" hidden role="dialog" aria-modal="true" aria-labelledby="v3QrTitle">
+    <div class="v3-modal-card v3-qr-card">
+      <div class="v3-modal-head">
+        <h2 id="v3QrTitle">Offline Address QR</h2>
+        <button type="button" class="btn secondary btn-sm" id="v3QrClose">Close</button>
+      </div>
+      <p class="control-help">Practice address only. Never fund.</p>
+      <img id="v3QrImg" alt="Practice address QR code" width="220" height="220" />
+      <code id="v3QrText" class="v3-qr-text"></code>
+    </div>
+  </div>
+
+  <section id="v3PrintSheet" class="v3-print-only" hidden aria-hidden="true"></section>
+
+  <script src="../js/bip39lab.bundle.js?v=0.17.0"></script>
+  <script src="../js/wordlist.js?v=0.17.0"></script>
+  <script src="../js/multisig.bundle.js?v=0.17.0"></script>
+  <script src="../js/shamir-core.js?v=0.17.0"></script>
+  <script src="../js/slip39.bundle.js?v=0.17.0"></script>
+  <script src="../js/network.bundle.js?v=0.17.0"></script>
+  <script src="../js/glossary.js?v=0.17.0"></script>
+  <script src="../js/help-ui.js?v=0.17.0"></script>
+  <script src="js/v3-state.js?v=0.17.0-v3"></script>
+  <script src="js/v3-data.js?v=0.17.0-v3"></script>
+  <script src="js/v3-sims-w1-4.js?v=0.17.0-v3"></script>
+  <script src="js/v3-sims-w5-8.js?v=0.17.0-v3"></script>
+  <script src="js/v3-boss.js?v=0.17.0-v3"></script>
+  <script src="js/v3-blueprint.js?v=0.17.0-v3"></script>
+  <script src="js/v3-stage.js?v=0.17.0-v3"></script>
+  <script src="js/v3-app.js?v=0.17.0-v3"></script>
+</body>
+</html>

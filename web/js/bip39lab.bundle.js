@@ -8058,6 +8058,27 @@ zoo`.split("\n");
     });
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
+  function deriveBip85Bip39Child(mnemonic, options) {
+    if (!validateMnemonic(mnemonic, wordlist)) throw new Error("invalid mnemonic");
+    const wordCount = options && Number(options.wordCount) === 24 ? 24 : 12;
+    const index = Math.max(0, Math.floor(Number(options && options.index || 0)));
+    const passphrase = options && options.passphrase || "";
+    const path = `m/83696968'/39'/0'/${wordCount}'/${index}'`;
+    const seed = mnemonicToSeedSync(mnemonic, passphrase);
+    const child = HDKey.fromMasterSeed(seed).derive(path);
+    if (!child.privateKey) throw new Error("missing child private key");
+    const keyBytes = new TextEncoder().encode("bip-entropy-from-k");
+    const entropy64 = hmac(sha512, keyBytes, child.privateKey);
+    const entLen = wordCount === 24 ? 32 : 16;
+    const ent = entropy64.slice(0, entLen);
+    return {
+      mnemonic: entropyToMnemonic(ent, wordlist),
+      path,
+      index,
+      wordCount,
+      entropyHex: bytesToHex2(ent)
+    };
+  }
   var api = {
     generateMnemonic: async (n) => generate(n),
     validateMnemonic: async (m) => validate(m),
@@ -8071,6 +8092,7 @@ zoo`.split("\n");
     explainDescriptor: (text) => explainDescriptor(text),
     netParams: (network) => netParams(network),
     qrDataUrl: async (text, options) => qrDataUrl(text, options),
+    deriveBip85Bip39Child: (m, options) => deriveBip85Bip39Child(m, options),
     VERSION: "0.11.0-scure"
   };
   var g = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : void 0;
