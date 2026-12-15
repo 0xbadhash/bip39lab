@@ -294,22 +294,29 @@
 
   // World 3: UC4 (Derivation Path Explorer)
   registry[4] = async function (el, done) {
-    var v = await global.V3State.ensurePracticeVault(12);
+    var S = global.V3State;
+    var v = await S.ensurePracticeVault(S.getVault().wordCount);
     el.innerHTML =
       '<h3>Lab: HD Path Folder Explorer</h3>' +
       '<div class="v3-sim-row">' +
       '<label>Purpose <select id="s4Purp"><option value="84">84 (Native SegWit)</option><option value="86">86 (Taproot)</option><option value="49">49 (Nested)</option><option value="44">44 (Legacy)</option></select></label>' +
-      '<label>Account <input type="number" id="s4Acct" min="0" max="5" value="0" /></label>' +
-      '<label>Index <input type="number" id="s4Idx" min="0" max="10" value="0" /></label>' +
+      '<label>Network <select id="s4Net"><option value="test"' + (v.network === "test" ? " selected" : "") + '>Testnet (tb1…)</option><option value="main"' + (v.network === "main" ? " selected" : "") + '>Mainnet (bc1…)</option></select></label>' +
+      '<label>Account <input type="number" id="s4Acct" min="0" max="5" value="' + v.account + '" /></label>' +
+      '<label>Change <select id="s4Chg"><option value="0"' + (v.change === 0 ? " selected" : "") + '>0 Receive</option><option value="1"' + (v.change === 1 ? " selected" : "") + '>1 Change</option></select></label>' +
+      '<label>Index <input type="number" id="s4Idx" min="0" max="10" value="' + v.index + '" /></label>' +
       '</div><div id="s4Out" class="v3-box"></div>';
     async function update() {
       var p = Number(el.querySelector("#s4Purp").value);
+      var net = el.querySelector("#s4Net").value;
       var a = Number(el.querySelector("#s4Acct").value) || 0;
+      var chg = Number(el.querySelector("#s4Chg").value) === 1 ? 1 : 0;
       var i = Number(el.querySelector("#s4Idx").value) || 0;
-      var r = await global.BIP39Lab.deriveAddresses(v.mnemonic, v.passphrase, { network: v.network, account: a, count: i + 1 });
+      var addrType = "bip" + p;
+      await S.updateVaultOptions({ network: net, account: a, change: chg, index: i, addrType: addrType });
+      var r = await global.BIP39Lab.deriveAddresses(v.mnemonic, v.passphrase, { network: net, account: a, change: chg, count: i + 1 });
       var row = r.rows[i];
       var addr = p === 86 ? row.bip86_p2tr : p === 49 ? row.bip49_p2sh_p2wpkh : p === 44 ? row.bip44_p2pkh : row.bip84_p2wpkh;
-      el.querySelector("#s4Out").innerHTML = '<strong>Path:</strong> <code>' + esc(global.BIP39Lab.formatPath(p, v.network, a, 0, i)) + '</code><br/><strong>Address:</strong> <code>' + esc(addr) + '</code>';
+      el.querySelector("#s4Out").innerHTML = '<strong>Path:</strong> <code>' + esc(global.BIP39Lab.formatPath(p, net, a, chg, i)) + '</code><br/><strong>Address:</strong> <code>' + esc(addr) + '</code>';
       done();
     }
     el.querySelectorAll("select, input").forEach(function (inp) { inp.addEventListener("change", update); });

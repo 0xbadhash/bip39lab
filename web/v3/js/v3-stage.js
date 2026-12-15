@@ -9,6 +9,7 @@
   "use strict";
 
   var revealPhrase = false;
+  var activeVaultListener = null;
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -133,50 +134,25 @@
         ? v.mnemonic
         : words.slice(0, 2).join(" ") + " ••• (" + words.length + "w)";
     var purpose = v.addrType === "bip86" ? 86 : v.addrType === "bip49" ? 49 : v.addrType === "bip44" ? 44 : 84;
-    var wcOpts = S.WORD_COUNTS.map(function (n) {
-      return '<option value="' + n + '"' + (v.wordCount === n ? " selected" : "") + '>' + n + ' words</option>';
-    }).join("");
+    var bits = S.WORD_BITS[v.wordCount] || 128;
 
     hudEl.innerHTML =
       '<div class="v3-hud-title"><span>Vault Telemetry HUD</span><span class="chip ' + (v.mnemonic ? "chip-ok" : "") + '">' + (v.mnemonic ? "RAM Active" : "Idle") + '</span></div>' +
-      '<div class="v3-hud-controls">' +
-      '<label>Words <select id="v3HudWc" class="v3-hud-select">' + wcOpts + '</select></label>' +
-      '<label>Network <select id="v3HudNet" class="v3-hud-select"><option value="test"' + (v.network === "test" ? " selected" : "") + '>Test (tb1…)</option><option value="main"' + (v.network === "main" ? " selected" : "") + '>Main (bc1…)</option></select></label>' +
-      '</div>' +
-      '<div class="v3-seg-row">' +
-      ["bip86", "bip84", "bip49", "bip44"].map(function (t) {
-        return '<button type="button" class="v3-seg-btn' + (v.addrType === t ? " active" : "") + '" data-hud-type="' + t + '">' + t.toUpperCase() + '</button>';
-      }).join("") +
+      '<div class="v3-sim-row">' +
+      '<span class="chip">' + v.wordCount + 'w (' + bits + 'b)</span>' +
+      '<span class="chip">' + (v.network === "test" ? "Testnet (tb1…)" : "Mainnet (bc1…)") + '</span>' +
+      '<span class="chip">' + v.addrType.toUpperCase() + '</span>' +
       '</div>' +
       '<div class="v3-hud-kv"><strong>Practice Phrase (RAM only)</strong><code>' + esc(preview) + '</code></div>' +
       '<div class="v3-hud-kv"><strong>Active Path</strong><code>m/' + purpose + '\'/' + (v.network === "test" ? "1" : "0") + '\'/' + v.account + '\'/' + v.change + '/' + v.index + '</code></div>' +
       '<div class="v3-hud-kv"><strong>Receive (' + v.addrType.toUpperCase() + ')</strong><code>' + esc(addr) + '</code></div>' +
       '<div class="v3-sim-row">' +
-      '<button type="button" class="btn secondary btn-sm" id="v3HudMint">Mint ' + v.wordCount + 'w</button>' +
       '<button type="button" class="btn secondary btn-sm" id="v3HudReveal">' + (revealPhrase ? "Hide" : "Reveal") + '</button>' +
       '<button type="button" class="btn secondary btn-sm" id="v3HudQr"' + (addr === "—" ? " disabled" : "") + '>QR</button>' +
       '</div>' +
       '<div class="v3-hud-kv"><strong>Mastery</strong><span>' + prog.completedUcs.length + '/36 UCs · ' + prog.completedBosses.length + '/8 Bosses</span></div>' +
-      '<button type="button" class="btn secondary btn-sm" id="v3HudWb">Open in Workbench →</button>';
+      '<button type="button" class="btn secondary btn-sm" id="v3HudWb">Edit in Workbench →</button>';
 
-    hudEl.querySelector("#v3HudWc").addEventListener("change", async function (ev) {
-      await S.mintVault(Number(ev.target.value));
-      renderHud(hudEl, nav);
-    });
-    hudEl.querySelector("#v3HudNet").addEventListener("change", async function (ev) {
-      await S.updateVaultOptions({ network: ev.target.value });
-      renderHud(hudEl, nav);
-    });
-    hudEl.querySelectorAll("[data-hud-type]").forEach(function (b) {
-      b.addEventListener("click", async function () {
-        await S.updateVaultOptions({ addrType: b.getAttribute("data-hud-type") });
-        renderHud(hudEl, nav);
-      });
-    });
-    hudEl.querySelector("#v3HudMint").addEventListener("click", async function () {
-      await S.mintVault(S.getVault().wordCount);
-      renderHud(hudEl, nav);
-    });
     hudEl.querySelector("#v3HudReveal").addEventListener("click", function () {
       revealPhrase = !revealPhrase;
       renderHud(hudEl, nav);
@@ -238,8 +214,11 @@
 
     var hudEl = root.querySelector("#v3HudPanel");
     renderHud(hudEl, nav);
-    var onVault = function () { if (document.body.contains(hudEl)) renderHud(hudEl, nav); };
-    global.addEventListener("v3:vault-changed", onVault);
+    if (activeVaultListener) {
+      global.removeEventListener("v3:vault-changed", activeVaultListener);
+    }
+    activeVaultListener = function () { if (document.body.contains(hudEl)) renderHud(hudEl, nav); };
+    global.addEventListener("v3:vault-changed", activeVaultListener);
 
     root.querySelectorAll("[data-go-uc]").forEach(function (b) {
       b.addEventListener("click", function () { nav({ view: "uc", uc: Number(b.getAttribute("data-go-uc")) }); });

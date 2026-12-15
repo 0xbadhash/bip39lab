@@ -11,11 +11,17 @@ V3 = ROOT / "web" / "v3"
 
 def test_v3_files_and_version_match() -> None:
     ver = (V3 / "VERSION").read_text(encoding="utf-8").strip()
-    assert ver == "0.18.0-v3"
+    assert ver == "0.18.1-v3"
     html = (V3 / "index.html").read_text(encoding="utf-8")
     assert f"css/v3.css?v={ver}" in html
     assert f"js/v3-app.js?v={ver}" in html
     assert f"js/v3-workbench.js?v={ver}" in html
+
+
+def test_v3_hud_is_read_only_telemetry() -> None:
+    stage = (V3 / "js" / "v3-stage.js").read_text(encoding="utf-8")
+    for forbidden in ("v3HudWc", "v3HudNet", "v3HudMint", "data-hud-type"):
+        assert forbidden not in stage, f"HUD should be read-only telemetry, found {forbidden}"
 
 
 def test_v3_strict_csp_and_zero_inline_styles() -> None:

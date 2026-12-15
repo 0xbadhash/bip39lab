@@ -15,10 +15,15 @@ test.describe("V3 Custody Flight Simulator (v0.18.0)", () => {
     await expect(page.locator('[data-go-uc="9"]')).toBeVisible();
 
     await page.locator('.v3-uc-chip[data-go-uc="1"]').click();
+    await expect(page.locator("#v3HudWc")).toHaveCount(0);
+    await expect(page.locator("#v3HudNet")).toHaveCount(0);
+    await expect(page.locator("#v3HudMint")).toHaveCount(0);
     await expect(page.locator("#v3HudPanel")).toContainText("tb1");
-    await page.locator("#v3HudWc").selectOption("24");
-    await expect(page.locator("#v3HudPanel")).toContainText("24w");
-    await page.locator("#v3HudNet").selectOption("main");
+    await page.locator('[data-s1-wc="24"]').click();
+    await expect(page.locator("#v3HudPanel")).toContainText("24w (256b)");
+
+    await page.goto("/v3/?uc=4");
+    await page.locator("#s4Net").selectOption("main");
     await expect(page.locator("#v3HudPanel")).toContainText("bc1");
 
     await page.locator("#v3ClearSecrets").click();
