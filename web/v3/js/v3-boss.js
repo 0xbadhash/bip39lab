@@ -1,11 +1,21 @@
 /**
- * bip39lab V3 Boss Incident Arena (All 8 Worlds)
+ * bip39lab V3 Boss Incident Arena (Live Artifacts + 3-4 Option Triage)
  */
 (function (global) {
   "use strict";
 
   function esc(s) {
     return global.V3Stage ? global.V3Stage.esc(s) : String(s == null ? "" : s);
+  }
+
+  function artifactHtml(boss) {
+    if (boss.artifactType === "broken-phrase") {
+      return '<div class="v3-box is-warn"><strong>Incident Artifact:</strong> <code>abandon ability able about above absent <u>marbel</u> abstract absurd abuse access accident</code><br/><span class="sub">Notice word #7 ("marbel") is not in the BIP-39 wordlist.</span></div>';
+    }
+    if (boss.artifactType === "poison-addr") {
+      return '<div class="v3-box is-warn"><strong>Incident Artifact:</strong><br/>Expected: <code>bc1q9v8x7c6v5b4n3m2k1j0h9g8f7d6s5a4p3o2i1u</code><br/>Clipboard: <code>bc1q9v8x<u>zzzzzz</u>4n3m2k1j0h9g8f7d6s5a4p3o2i1u</code></div>';
+    }
+    return "";
   }
 
   function render(root, bossId, nav) {
@@ -38,6 +48,7 @@
         '<section class="v3-stage-card">' +
         '<div class="v3-mission-bar"><div><span class="chip">Boss Incident</span> <strong>' + esc(boss.title) + '</strong><p class="sub">' + esc(boss.brief) + '</p></div>' +
         '<button type="button" class="btn secondary btn-sm" id="v3BossExit">← Worlds</button></div>' +
+        artifactHtml(boss) +
         '<p>Vault Integrity: <strong>' + hp + '%</strong> (Round ' + (step + 1) + ' / ' + boss.rounds.length + ')</p>' +
         '<div class="v3-hp-bar"><div class="v3-hp-fill" id="v3HpFill"></div></div>' +
         '<h3>' + esc(r.prompt) + '</h3>' +

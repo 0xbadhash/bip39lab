@@ -9,8 +9,8 @@
   <title>BIP39 Lab V3 · Custody Flight Simulator</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://bip39.catalyxt.xyz/v3/" />
-  <link rel="stylesheet" href="../css/app.css?v=0.17.0" />
-  <link rel="stylesheet" href="css/v3.css?v=0.17.0-v3" />
+  <link rel="stylesheet" href="../css/app.css?v=0.18.0" />
+  <link rel="stylesheet" href="css/v3.css?v=0.18.0-v3" />
 </head>
 <body>
   <a class="skip-link" href="#v3Root">Skip to simulator</a>
@@ -39,7 +39,15 @@
         </button>
         <button type="button" class="nav-item v3-nav-btn" data-v3-view="drill">
           <span class="nav-step">4</span>
-          <span class="nav-label"><strong>3-Min Drill</strong><small>Timed retention test</small></span>
+          <span class="nav-label"><strong>3-Min Drill</strong><small>180s timed gauntlet</small></span>
+        </button>
+        <button type="button" class="nav-item v3-nav-btn" data-v3-view="workbench">
+          <span class="nav-step">5</span>
+          <span class="nav-label"><strong>Workbench</strong><small>Full V1+V2 instruments</small></span>
+        </button>
+        <button type="button" class="nav-item v3-nav-btn" data-v3-view="glossary">
+          <span class="nav-step">6</span>
+          <span class="nav-label"><strong>Glossary</strong><small>Searchable BIPs &amp; terms</small></span>
         </button>
       </nav>
 
@@ -54,7 +62,7 @@
       </nav>
 
       <div class="sidebar-foot">
-        <span class="site-version-chip" data-v3-version>v0.17.0-v3</span>
+        <span class="site-version-chip" data-v3-version>v0.18.0-v3</span>
         <div class="sidebar-foot-actions" role="group" aria-label="Display preferences">
           <button type="button" class="btn secondary btn-sm" id="btnTheme">Theme: dark</button>
         </div>
@@ -114,22 +122,24 @@
   </div>
 
   <section id="v3PrintSheet" class="v3-print-only" hidden aria-hidden="true"></section>
+  <section id="v3PrintCard" class="v3-print-only" hidden aria-hidden="true"></section>
 
-  <script src="../js/bip39lab.bundle.js?v=0.17.0"></script>
-  <script src="../js/wordlist.js?v=0.17.0"></script>
-  <script src="../js/multisig.bundle.js?v=0.17.0"></script>
-  <script src="../js/shamir-core.js?v=0.17.0"></script>
-  <script src="../js/slip39.bundle.js?v=0.17.0"></script>
-  <script src="../js/network.bundle.js?v=0.17.0"></script>
-  <script src="../js/glossary.js?v=0.17.0"></script>
-  <script src="../js/help-ui.js?v=0.17.0"></script>
-  <script src="js/v3-state.js?v=0.17.0-v3"></script>
-  <script src="js/v3-data.js?v=0.17.0-v3"></script>
-  <script src="js/v3-sims-w1-4.js?v=0.17.0-v3"></script>
-  <script src="js/v3-sims-w5-8.js?v=0.17.0-v3"></script>
-  <script src="js/v3-boss.js?v=0.17.0-v3"></script>
-  <script src="js/v3-blueprint.js?v=0.17.0-v3"></script>
-  <script src="js/v3-stage.js?v=0.17.0-v3"></script>
-  <script src="js/v3-app.js?v=0.17.0-v3"></script>
+  <script src="../js/bip39lab.bundle.js?v=0.18.0"></script>
+  <script src="../js/wordlist.js?v=0.18.0"></script>
+  <script src="../js/multisig.bundle.js?v=0.18.0"></script>
+  <script src="../js/shamir-core.js?v=0.18.0"></script>
+  <script src="../js/slip39.bundle.js?v=0.18.0"></script>
+  <script src="../js/network.bundle.js?v=0.18.0"></script>
+  <script src="../js/glossary.js?v=0.18.0"></script>
+  <script src="../js/help-ui.js?v=0.18.0"></script>
+  <script src="js/v3-state.js?v=0.18.0-v3"></script>
+  <script src="js/v3-data.js?v=0.18.0-v3"></script>
+  <script src="js/v3-sims-w1-4.js?v=0.18.0-v3"></script>
+  <script src="js/v3-sims-w5-8.js?v=0.18.0-v3"></script>
+  <script src="js/v3-boss.js?v=0.18.0-v3"></script>
+  <script src="js/v3-blueprint.js?v=0.18.0-v3"></script>
+  <script src="js/v3-workbench.js?v=0.18.0-v3"></script>
+  <script src="js/v3-stage.js?v=0.18.0-v3"></script>
+  <script src="js/v3-app.js?v=0.18.0-v3"></script>
 </body>
 </html>

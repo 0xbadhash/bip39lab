@@ -1,20 +1,27 @@
 /**
  * bip39lab V3 State:
  * - Secrets (mnemonic, passphrase, derived keys/addresses) live strictly in RAM.
+ * - Default network: Testnet (tb1...) for practice safety, with 1-click Mainnet toggle.
+ * - Supports all valid BIP-39 word counts: 12, 15, 18, 21, 24.
  * - localStorage ("bip39lab.v3.progress.v1") stores ONLY allowlisted non-secret progress & blueprint choices.
  */
 (function (global) {
   "use strict";
 
   var STORAGE_KEY = "bip39lab.v3.progress.v1";
+  var WORD_COUNTS = [12, 15, 18, 21, 24];
+  var WORD_BITS = { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 };
 
   var DEFAULT_BLUEPRINT = {
     tier: "10k-hardware",
-    hardware: "Single hardware signer",
-    backup: "Stamped steel plate",
     quorum: "1-of-1 + passphrase",
-    inheritance: "Sealed heir letter + watch-only",
-    node: "Own full node / Sparrow"
+    hardware: "Single hardware signer",
+    passphrasePolicy: "Memorized + separate offline backup",
+    backup: "Stamped 304 stainless steel (4-letter)",
+    geoSites: "Home + Bank Safe Deposit",
+    node: "Own full node / Sparrow",
+    inheritance: "Non-secret heir packet + watch-only",
+    fireDrill: "Annual watch-only + seal check"
   };
 
   function emptyVault() {
@@ -22,16 +29,15 @@
       mnemonic: "",
       wordCount: 12,
       passphrase: "",
-      network: "main",
+      network: "test",
       account: 0,
       change: 0,
       index: 0,
+      count: 5,
+      addrType: "bip84",
+      hidePrivate: false,
       derived: null,
-      watchOnly: null,
-      cosigners: null,
-      bip85: null,
-      seedXor: null,
-      timelockDays: 0
+      watchOnly: null
     };
   }
 
@@ -62,7 +68,7 @@
     if (raw.blueprint && typeof raw.blueprint === "object") {
       Object.keys(DEFAULT_BLUEPRINT).forEach(function (k) {
         var v = raw.blueprint[k];
-        if (typeof v === "string" && v.length > 0 && v.length <= 64) {
+        if (typeof v === "string" && v.length > 0 && v.length <= 96) {
           out.blueprint[k] = v;
         }
       });
@@ -101,40 +107,100 @@
     }
   }
 
-  async function ensurePracticeVault(wordCount) {
+  function normalizeWordCount(wc) {
+    var n = Number(wc);
+    return WORD_COUNTS.indexOf(n) >= 0 ? n : 12;
+  }
+
+  async function rederiveVault() {
     var B = global.BIP39Lab;
-    if (!B) throw new Error("BIP39Lab bundle not loaded");
-    if (!vault.mnemonic) {
-      vault.wordCount = wordCount === 24 ? 24 : 12;
-      vault.mnemonic = await B.generateMnemonic(vault.wordCount);
+    if (!B || !vault.mnemonic || !(await B.validateMnemonic(vault.mnemonic))) {
+      vault.derived = null;
+      vault.watchOnly = null;
+      notify("v3:vault-changed");
+      return vault;
     }
     vault.derived = await B.deriveAddresses(vault.mnemonic, vault.passphrase, {
       network: vault.network,
       account: vault.account,
       change: vault.change,
-      count: 5
+      count: Math.max(1, Math.min(20, Number(vault.count) || 5))
+    });
+    vault.watchOnly = await B.exportWatchOnly(vault.mnemonic, vault.passphrase, {
+      network: vault.network,
+      account: vault.account
     });
     notify("v3:vault-changed");
     return vault;
   }
 
-  async function setVaultMnemonic(mnemonic, passphrase) {
+  async function ensurePracticeVault(wordCount) {
     var B = global.BIP39Lab;
-    vault.mnemonic = String(mnemonic || "").trim();
-    if (typeof passphrase === "string") vault.passphrase = passphrase;
-    vault.wordCount = vault.mnemonic ? vault.mnemonic.split(/\s+/).length : 12;
-    if (B && vault.mnemonic && (await B.validateMnemonic(vault.mnemonic))) {
-      vault.derived = await B.deriveAddresses(vault.mnemonic, vault.passphrase, {
-        network: vault.network,
-        account: vault.account,
-        change: vault.change,
-        count: 5
-      });
-    } else {
-      vault.derived = null;
+    if (!B) throw new Error("BIP39Lab bundle not loaded");
+    if (!vault.mnemonic) {
+      vault.wordCount = normalizeWordCount(wordCount || vault.wordCount);
+      vault.mnemonic = await B.generateMnemonic(vault.wordCount);
     }
-    notify("v3:vault-changed");
+    if (!vault.derived) await rederiveVault();
     return vault;
+  }
+
+  async function mintVault(wordCount) {
+    var B = global.BIP39Lab;
+    if (!B) throw new Error("BIP39Lab bundle not loaded");
+    vault.wordCount = normalizeWordCount(wordCount || vault.wordCount);
+    vault.mnemonic = await B.generateMnemonic(vault.wordCount);
+    return rederiveVault();
+  }
+
+  async function setVaultMnemonic(mnemonic, passphrase) {
+    vault.mnemonic = String(mnemonic || "").trim().replace(/\s+/g, " ");
+    if (typeof passphrase === "string") vault.passphrase = passphrase;
+    var words = vault.mnemonic ? vault.mnemonic.split(" ") : [];
+    vault.wordCount = WORD_COUNTS.indexOf(words.length) >= 0 ? words.length : 12;
+    return rederiveVault();
+  }
+
+  async function updateVaultOptions(opts) {
+    if (!opts || typeof opts !== "object") return vault;
+    if (opts.network === "main" || opts.network === "test") vault.network = opts.network;
+    if (opts.account != null) vault.account = Math.max(0, Math.min(20, Math.floor(Number(opts.account) || 0)));
+    if (opts.change != null) vault.change = Number(opts.change) === 1 ? 1 : 0;
+    if (opts.index != null) vault.index = Math.max(0, Math.min(19, Math.floor(Number(opts.index) || 0)));
+    if (opts.count != null) vault.count = Math.max(1, Math.min(20, Math.floor(Number(opts.count) || 5)));
+    if (typeof opts.passphrase === "string") vault.passphrase = opts.passphrase;
+    if (opts.addrType && ["bip86", "bip84", "bip49", "bip44"].indexOf(opts.addrType) >= 0) vault.addrType = opts.addrType;
+    if (typeof opts.hidePrivate === "boolean") vault.hidePrivate = opts.hidePrivate;
+    return rederiveVault();
+  }
+
+  function unknownWords(phrase) {
+    var list = global.BIP39_ENGLISH || [];
+    if (!list.length) return [];
+    var set = Object.create(null);
+    for (var i = 0; i < list.length; i++) set[list[i]] = true;
+    return String(phrase || "").trim().toLowerCase().split(/\s+/).filter(Boolean).filter(function (w) {
+      return !set[w];
+    });
+  }
+
+  function estimatePassphraseBits(pp) {
+    if (!pp) return 0;
+    var n = pp.length;
+    var pool = 0;
+    if (/[a-z]/.test(pp)) pool += 26;
+    if (/[A-Z]/.test(pp)) pool += 26;
+    if (/[0-9]/.test(pp)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(pp)) pool += 32;
+    if (!pool) pool = 26;
+    var counts = Object.create(null);
+    for (var i = 0; i < n; i++) counts[pp[i]] = (counts[pp[i]] || 0) + 1;
+    var h = 0;
+    Object.keys(counts).forEach(function (k) {
+      var p = counts[k] / n;
+      h -= p * (Math.log(p) / Math.LN2);
+    });
+    return Math.round(Math.min(h * n, (Math.log(pool) / Math.LN2) * n, 256));
   }
 
   function clearSecrets() {
@@ -168,7 +234,7 @@
   function updateBlueprint(patch) {
     if (!patch || typeof patch !== "object") return;
     Object.keys(DEFAULT_BLUEPRINT).forEach(function (k) {
-      if (typeof patch[k] === "string" && patch[k].length <= 64) {
+      if (typeof patch[k] === "string" && patch[k].length <= 96) {
         progress.blueprint[k] = patch[k];
       }
     });
@@ -193,10 +259,17 @@
 
   global.V3State = {
     STORAGE_KEY: STORAGE_KEY,
+    WORD_COUNTS: WORD_COUNTS,
+    WORD_BITS: WORD_BITS,
+    DEFAULT_BLUEPRINT: DEFAULT_BLUEPRINT,
     getVault: function () { return vault; },
     getProgress: function () { return progress; },
     ensurePracticeVault: ensurePracticeVault,
+    mintVault: mintVault,
     setVaultMnemonic: setVaultMnemonic,
+    updateVaultOptions: updateVaultOptions,
+    unknownWords: unknownWords,
+    estimatePassphraseBits: estimatePassphraseBits,
     clearSecrets: clearSecrets,
     markUcDone: markUcDone,
     markBossDone: markBossDone,

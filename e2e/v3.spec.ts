@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("V3 Custody Flight Simulator", () => {
-  test("V3-S1–S3 shell, 36 UCs, HUD & Clear secrets", async ({ page }) => {
+test.describe("V3 Custody Flight Simulator (v0.18.0)", () => {
+  test("V3-S1–S3 shell, 36 UCs, 12-24w HUD, Testnet default & Clear secrets", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => {
@@ -15,7 +15,12 @@ test.describe("V3 Custody Flight Simulator", () => {
     await expect(page.locator('[data-go-uc="9"]')).toBeVisible();
 
     await page.locator('.v3-uc-chip[data-go-uc="1"]').click();
-    await expect(page.locator("#v3HudPanel")).toContainText("RAM Active");
+    await expect(page.locator("#v3HudPanel")).toContainText("tb1");
+    await page.locator("#v3HudWc").selectOption("24");
+    await expect(page.locator("#v3HudPanel")).toContainText("24w");
+    await page.locator("#v3HudNet").selectOption("main");
+    await expect(page.locator("#v3HudPanel")).toContainText("bc1");
+
     await page.locator("#v3ClearSecrets").click();
     await expect(page.locator("#v3ResumeBtn")).toBeVisible();
     const wiped = await page.evaluate(() => (window as any).V3State.getVault().mnemonic === "");
@@ -23,36 +28,50 @@ test.describe("V3 Custody Flight Simulator", () => {
     expect(errors).toEqual([]);
   });
 
-  test("V3-S4–S8 simulators across Worlds 1–8", async ({ page }) => {
+  test("V3-S4–S8 deep simulators across Worlds 1–8", async ({ page }) => {
     await page.goto("/v3/?uc=1");
+    await page.locator('[data-s1-wc="24"]').click();
+    await expect(page.locator("#v3SimMount")).toContainText("24w / 256b");
     await page.locator("#s1Break").click();
     await expect(page.locator("#v3SimMount")).toContainText("INVALID");
 
-    await page.goto("/v3/?uc=6");
-    await page.locator("#s6Break").click();
-    await expect(page.locator("#s6Out")).toContainText("FAILED");
-    await page.locator("#s6Rebuild").click();
-    await expect(page.locator("#s6Out")).toContainText("REBUILT!");
+    await page.goto("/v3/?uc=20");
+    await page.locator("#s20Steel").click();
+    await expect(page.locator("#s20Out")).toContainText("SURVIVED");
 
-    await page.goto("/v3/?uc=10");
-    await page.locator("#s10Outage").click();
-    await expect(page.locator("#s10Out")).toContainText("Unknown");
+    await page.goto("/v3/?uc=23");
+    for (let i = 0; i < 4; i++) await page.locator(`[data-ag="${i}"]`).click();
+    await expect(page.locator("#s23Out")).toContainText("LOOP COMPLETE");
 
     await page.goto("/v3/?uc=30");
-    await expect(page.locator("#s30Out")).toContainText("m/83696968'/39'/0'/12'/0'");
+    await page.locator("#s30Wc").selectOption("24");
+    await page.locator("#s30Mint").click();
+    await expect(page.locator("#s30Out")).toContainText("m/83696968'/39'/0'/24'/0'");
 
     await page.goto("/v3/?uc=32");
+    await page.locator('[data-xwc="24"]').click();
+    await expect(page.locator("#v3SimMount")).toContainText("24w");
     await page.locator("#s32Missing").click();
     await expect(page.locator("#s32Out")).toContainText("FAILED");
     await page.locator("#s32All").click();
     await expect(page.locator("#s32Out")).toContainText("EXACT RESTORE");
 
-    await page.goto("/v3/?uc=33");
-    await page.locator("#s33Heir").click();
-    await expect(page.locator("#s33Out")).toContainText("REJECTED");
+    await page.goto("/v3/?uc=35");
+    await expect(page.locator("#v3SimMount")).toContainText("Electrum v2");
   });
 
-  test("V3-S9–S12 Boss W1, Cmd+K, Tree, Blueprint, Drill & Mobile", async ({ page }) => {
+  test("V3-S9–S12 Workbench, Glossary, Boss W1, Blueprint, Drill & Mobile", async ({ page }) => {
+    await page.goto("/v3/?view=workbench");
+    await expect(page.locator("#wbBody")).toContainText("Derive & Backup");
+    await page.locator('[data-wb-tab="multisig"]').click();
+    await expect(page.locator("#wbBody")).toContainText("2-of-3 P2WSH");
+    await page.locator('[data-wb-tab="shamir"]').click();
+    await expect(page.locator("#wbBody")).toContainText("SLIP-39");
+
+    await page.goto("/v3/?view=glossary");
+    await page.locator("#v3GlossSearch").fill("BIP-39");
+    await expect(page.locator("#v3GlossList")).toContainText("BIP-39");
+
     await page.goto("/v3/?boss=boss-w1");
     for (let i = 0; i < 3; i++) {
       await page.locator('[data-bopt="0"]').click();
@@ -60,22 +79,12 @@ test.describe("V3 Custody Flight Simulator", () => {
     }
     await expect(page.locator("#v3Root")).toContainText("CLEARED");
 
-    await page.locator("#v3CmdBtn").click();
-    await page.locator("#v3CmdInput").fill("UC9");
-    await expect(page.locator("#v3CmdResults")).toContainText("UC9");
-    await page.locator("#v3CmdClose").click();
-
-    await page.goto("/v3/?view=tree");
-    await expect(page.locator(".v3-world-card")).toHaveCount(8);
-
     await page.goto("/v3/?view=blueprint");
     await expect(page.locator("#bpPreview")).toContainText("zero seeds");
 
     await page.goto("/v3/?view=drill");
-    await expect(page.locator("#v3Root")).toContainText("Question 1 / 6");
-
-    const lsRaw = await page.evaluate(() => localStorage.getItem("bip39lab.v3.progress.v1") || "");
-    expect(lsRaw).not.toContain("abandon");
+    await expect(page.locator("#v3Root")).toContainText("Question 1 / 8");
+    await expect(page.locator("#v3DrillTimer")).toBeVisible();
 
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/v3/");

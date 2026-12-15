@@ -11,10 +11,11 @@ V3 = ROOT / "web" / "v3"
 
 def test_v3_files_and_version_match() -> None:
     ver = (V3 / "VERSION").read_text(encoding="utf-8").strip()
-    assert ver == "0.17.0-v3"
+    assert ver == "0.18.0-v3"
     html = (V3 / "index.html").read_text(encoding="utf-8")
     assert f"css/v3.css?v={ver}" in html
     assert f"js/v3-app.js?v={ver}" in html
+    assert f"js/v3-workbench.js?v={ver}" in html
 
 
 def test_v3_strict_csp_and_zero_inline_styles() -> None:
@@ -27,33 +28,45 @@ def test_v3_strict_csp_and_zero_inline_styles() -> None:
         assert 'style="' not in text, f"inline style= found in {js_file.name}"
 
 
-def test_v3_data_has_all_36_ucs_8_worlds_8_bosses_5_playlists() -> None:
+def test_v3_data_has_all_36_ucs_with_3plus_quiz_opts_and_valid_svgs() -> None:
     script = (
         "const fs=require('fs');const vm=require('vm');"
         "const g={window:{}};vm.createContext(g);"
         "vm.runInContext(fs.readFileSync('web/v3/js/v3-data.js','utf8'),g);"
         "const D=g.window.V3Data;"
+        "const badQuiz=Object.values(D.UCS).filter(u=>!u.quiz||!Array.isArray(u.quiz.opts)||u.quiz.opts.length<3).map(u=>u.id);"
+        "const svgs=Object.values(D.UCS).map(u=>u.svg).filter(Boolean);"
         "console.log(JSON.stringify({worlds:D.WORLDS.length,playlists:D.PLAYLISTS.length,"
         "ucs:Object.keys(D.UCS).length,bosses:Object.keys(D.BOSSES).length,"
-        "hasUc9:Boolean(D.UCS[9])}));"
+        "hasUc9:Boolean(D.UCS[9]),badQuiz,svgs}));"
     )
     out = subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True)
     data = json.loads(out.strip())
-    assert data == {"worlds": 8, "playlists": 5, "ucs": 36, "bosses": 8, "hasUc9": True}
+    assert data["worlds"] == 8
+    assert data["playlists"] == 5
+    assert data["ucs"] == 36
+    assert data["bosses"] == 8
+    assert data["hasUc9"] is True
+    assert data["badQuiz"] == []
+    for rel in data["svgs"]:
+        resolved = (V3 / rel).resolve()
+        assert resolved.exists(), f"Missing SVG asset: {rel}"
 
 
-def test_bip85_bundle_derives_deterministic_child() -> None:
+def test_bip85_bundle_derives_deterministic_12w_and_24w() -> None:
     script = (
         "require('./web/js/bip39lab.bundle.js');"
-        "const r=globalThis.BIP39Lab.deriveBip85Bip39Child("
-        "'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',"
-        "{index:0,wordCount:12});"
-        "console.log(JSON.stringify(r));"
+        "const m='abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';"
+        "const r12=globalThis.BIP39Lab.deriveBip85Bip39Child(m,{index:0,wordCount:12});"
+        "const r24=globalThis.BIP39Lab.deriveBip85Bip39Child(m,{index:0,wordCount:24});"
+        "console.log(JSON.stringify({r12,r24}));"
     )
     out = subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True)
     data = json.loads(out.strip())
-    assert data["path"] == "m/83696968'/39'/0'/12'/0'"
-    assert data["mnemonic"] == "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    assert data["r12"]["path"] == "m/83696968'/39'/0'/12'/0'"
+    assert data["r12"]["mnemonic"] == "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    assert data["r24"]["path"] == "m/83696968'/39'/0'/24'/0'"
+    assert len(data["r24"]["mnemonic"].split()) == 24
 
 
 def test_v3_nginx_sitemap_and_llms_registered() -> None:

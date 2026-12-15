@@ -2,8 +2,8 @@
  * bip39lab V3 Stage:
  * - Home (Playlists + 8 Worlds)
  * - Split-Stage Mission Workspace (Play -> Break -> Aha -> Prove -> Next)
- * - Sticky Live Vault Telemetry HUD
- * - Cmd+K Quick Jump Palette
+ * - Upgraded Sticky Live Vault Telemetry HUD (12-24w, Testnet/Mainnet, BIP86/84/49/44)
+ * - Cmd+K Quick Jump Palette (UCs, Bosses, Playlists, Workbench, Glossary)
  */
 (function (global) {
   "use strict";
@@ -46,11 +46,12 @@
     var html = '<section class="v3-hero">' +
       '<div>' +
       '<h2>Bitcoin Custody Flight Simulator</h2>' +
-      '<p class="sub">36 hands-on labs across 8 worlds. Break things safely in RAM, see why, prove mastery.</p>' +
+      '<p class="sub">36 hands-on labs across 8 worlds + full V1/V2 Workbench. Break things safely in RAM, see why, prove mastery.</p>' +
       '</div>' +
       '<div class="v3-hero-stats">' +
       '<span class="chip chip-ok">' + doneCount + ' / 36 UCs</span>' +
       '<span class="chip">' + bossCount + ' / 8 Bosses</span>' +
+      '<button type="button" class="btn secondary btn-sm" id="v3GoWb">Workbench</button>' +
       '<button type="button" class="btn" id="v3ResumeBtn" data-go-uc="' + resumeUc + '">Resume: UC' + resumeUc + ' →</button>' +
       '</div></section>';
 
@@ -96,6 +97,8 @@
     root.querySelectorAll(".v3-prog-fill[data-pct]").forEach(function (el) {
       el.style.width = el.getAttribute("data-pct") + "%";
     });
+    var wbBtn = root.querySelector("#v3GoWb");
+    if (wbBtn) wbBtn.addEventListener("click", function () { nav({ view: "workbench" }); });
     root.querySelectorAll("[data-playlist]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         global.V3State.setPlaylist(btn.getAttribute("data-playlist"));
@@ -110,56 +113,84 @@
     });
   }
 
-  function renderHud(hudEl) {
-    var v = global.V3State.getVault();
-    var prog = global.V3State.getProgress();
-    var addr = (v.derived && v.derived.bip84_p2wpkh) || "—";
+  function activeAddrFromVault(v) {
+    if (!v.derived) return "—";
+    if (v.addrType === "bip86") return v.derived.bip86_p2tr;
+    if (v.addrType === "bip49") return v.derived.bip49_p2sh_p2wpkh;
+    if (v.addrType === "bip44") return v.derived.bip44_p2pkh;
+    return v.derived.bip84_p2wpkh;
+  }
+
+  function renderHud(hudEl, nav) {
+    var S = global.V3State;
+    var v = S.getVault();
+    var prog = S.getProgress();
+    var addr = activeAddrFromVault(v);
     var words = v.mnemonic ? v.mnemonic.split(/\s+/) : [];
     var preview = !words.length
-      ? "Empty (click Mint or open any lab)"
+      ? "Empty (click Mint)"
       : revealPhrase
         ? v.mnemonic
-        : words.slice(0, 2).join(" ") + " ••• (" + words.length + " words)";
+        : words.slice(0, 2).join(" ") + " ••• (" + words.length + "w)";
+    var purpose = v.addrType === "bip86" ? 86 : v.addrType === "bip49" ? 49 : v.addrType === "bip44" ? 44 : 84;
+    var wcOpts = S.WORD_COUNTS.map(function (n) {
+      return '<option value="' + n + '"' + (v.wordCount === n ? " selected" : "") + '>' + n + ' words</option>';
+    }).join("");
 
     hudEl.innerHTML =
       '<div class="v3-hud-title"><span>Vault Telemetry HUD</span><span class="chip ' + (v.mnemonic ? "chip-ok" : "") + '">' + (v.mnemonic ? "RAM Active" : "Idle") + '</span></div>' +
+      '<div class="v3-hud-controls">' +
+      '<label>Words <select id="v3HudWc" class="v3-hud-select">' + wcOpts + '</select></label>' +
+      '<label>Network <select id="v3HudNet" class="v3-hud-select"><option value="test"' + (v.network === "test" ? " selected" : "") + '>Test (tb1…)</option><option value="main"' + (v.network === "main" ? " selected" : "") + '>Main (bc1…)</option></select></label>' +
+      '</div>' +
+      '<div class="v3-seg-row">' +
+      ["bip86", "bip84", "bip49", "bip44"].map(function (t) {
+        return '<button type="button" class="v3-seg-btn' + (v.addrType === t ? " active" : "") + '" data-hud-type="' + t + '">' + t.toUpperCase() + '</button>';
+      }).join("") +
+      '</div>' +
       '<div class="v3-hud-kv"><strong>Practice Phrase (RAM only)</strong><code>' + esc(preview) + '</code></div>' +
-      '<div class="v3-hud-kv"><strong>Passphrase</strong><span>' + (v.passphrase ? "Set (" + v.passphrase.length + " chars)" : "None (empty)") + '</span></div>' +
-      '<div class="v3-hud-kv"><strong>Active Path</strong><code>m/84\'/' + (v.network === "test" ? "1" : "0") + '\'/' + v.account + '\'/' + v.change + '/' + v.index + '</code></div>' +
-      '<div class="v3-hud-kv"><strong>BIP-84 Receive</strong><code>' + esc(addr) + '</code></div>' +
+      '<div class="v3-hud-kv"><strong>Active Path</strong><code>m/' + purpose + '\'/' + (v.network === "test" ? "1" : "0") + '\'/' + v.account + '\'/' + v.change + '/' + v.index + '</code></div>' +
+      '<div class="v3-hud-kv"><strong>Receive (' + v.addrType.toUpperCase() + ')</strong><code>' + esc(addr) + '</code></div>' +
       '<div class="v3-sim-row">' +
-      '<button type="button" class="btn secondary btn-sm" id="v3HudMint">Mint 12w</button>' +
+      '<button type="button" class="btn secondary btn-sm" id="v3HudMint">Mint ' + v.wordCount + 'w</button>' +
       '<button type="button" class="btn secondary btn-sm" id="v3HudReveal">' + (revealPhrase ? "Hide" : "Reveal") + '</button>' +
       '<button type="button" class="btn secondary btn-sm" id="v3HudQr"' + (addr === "—" ? " disabled" : "") + '>QR</button>' +
       '</div>' +
-      '<div class="v3-hud-kv"><strong>Mastery</strong><span>' + prog.completedUcs.length + '/36 UCs · ' + prog.completedBosses.length + '/8 Bosses</span></div>';
+      '<div class="v3-hud-kv"><strong>Mastery</strong><span>' + prog.completedUcs.length + '/36 UCs · ' + prog.completedBosses.length + '/8 Bosses</span></div>' +
+      '<button type="button" class="btn secondary btn-sm" id="v3HudWb">Open in Workbench →</button>';
 
-    var mintBtn = hudEl.querySelector("#v3HudMint");
-    if (mintBtn) {
-      mintBtn.addEventListener("click", async function () {
-        global.V3State.getVault().mnemonic = "";
-        await global.V3State.ensurePracticeVault(12);
-        renderHud(hudEl);
+    hudEl.querySelector("#v3HudWc").addEventListener("change", async function (ev) {
+      await S.mintVault(Number(ev.target.value));
+      renderHud(hudEl, nav);
+    });
+    hudEl.querySelector("#v3HudNet").addEventListener("change", async function (ev) {
+      await S.updateVaultOptions({ network: ev.target.value });
+      renderHud(hudEl, nav);
+    });
+    hudEl.querySelectorAll("[data-hud-type]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        await S.updateVaultOptions({ addrType: b.getAttribute("data-hud-type") });
+        renderHud(hudEl, nav);
       });
-    }
-    var revBtn = hudEl.querySelector("#v3HudReveal");
-    if (revBtn) {
-      revBtn.addEventListener("click", function () {
-        revealPhrase = !revealPhrase;
-        renderHud(hudEl);
-      });
-    }
+    });
+    hudEl.querySelector("#v3HudMint").addEventListener("click", async function () {
+      await S.mintVault(S.getVault().wordCount);
+      renderHud(hudEl, nav);
+    });
+    hudEl.querySelector("#v3HudReveal").addEventListener("click", function () {
+      revealPhrase = !revealPhrase;
+      renderHud(hudEl, nav);
+    });
+    var wb = hudEl.querySelector("#v3HudWb");
+    if (wb && nav) wb.addEventListener("click", function () { nav({ view: "workbench" }); });
     var qrBtn = hudEl.querySelector("#v3HudQr");
     if (qrBtn && addr !== "—") {
       qrBtn.addEventListener("click", async function () {
         if (!global.BIP39Lab) return;
         var url = await global.BIP39Lab.qrDataUrl(addr, { width: 220 });
-        var modal = document.getElementById("v3QrModal");
-        var img = document.getElementById("v3QrImg");
-        var txt = document.getElementById("v3QrText");
-        if (img) img.src = url;
-        if (txt) txt.textContent = addr;
-        if (modal) modal.hidden = false;
+        document.getElementById("v3QrImg").src = url;
+        document.getElementById("v3QrText").textContent = addr;
+        document.getElementById("v3QrModal").hidden = false;
       });
     }
   }
@@ -186,10 +217,13 @@
       '<button type="button" class="btn" id="v3NextBtn">' + esc(nextTarget.label) + '</button>' +
       '</div></div>';
 
+    var diagHtml = u.svg ? '<img class="v3-diag-img" src="' + esc(u.svg) + '" alt="" width="64" height="64" />' : '';
+
     root.innerHTML =
       '<div class="v3-split">' +
       '<div class="v3-stage-main">' +
-      '<div class="v3-mission-bar"><div><span class="chip">World ' + w.order + ': ' + esc(w.title) + '</span> <strong>UC' + u.id + ' · ' + esc(u.title) + '</strong><p class="sub">' + esc(u.tagline) + '</p></div>' +
+      '<div class="v3-mission-bar"><div class="v3-sim-row">' + diagHtml +
+      '<div><span class="chip">World ' + w.order + ': ' + esc(w.title) + '</span> <strong>UC' + u.id + ' · ' + esc(u.title) + '</strong><p class="sub">' + esc(u.tagline) + '</p></div></div>' +
       (u.roomHref ? '<a class="btn secondary btn-sm" href="' + esc(u.roomHref) + '">' + esc(u.roomLabel) + '</a>' : '') + '</div>' +
       '<div class="v3-sibling-drawer" aria-label="World siblings">' + sibHtml + '</div>' +
       '<details class="v3-stage-card v3-scope-details"><summary>Scope: What this is / isn\'t · Key takeaway</summary>' +
@@ -203,8 +237,8 @@
       '</div>';
 
     var hudEl = root.querySelector("#v3HudPanel");
-    renderHud(hudEl);
-    var onVault = function () { if (document.body.contains(hudEl)) renderHud(hudEl); };
+    renderHud(hudEl, nav);
+    var onVault = function () { if (document.body.contains(hudEl)) renderHud(hudEl, nav); };
     global.addEventListener("v3:vault-changed", onVault);
 
     root.querySelectorAll("[data-go-uc]").forEach(function (b) {
@@ -266,9 +300,15 @@
           items.push({ label: b.title, meta: "Boss", action: function () { nav({ view: "boss", boss: b.id }); } });
         }
       });
-      D.PLAYLISTS.forEach(function (p) {
-        if (!term || (p.title + " " + p.desc).toLowerCase().indexOf(term) >= 0) {
-          items.push({ label: "Playlist: " + p.title, meta: p.ucs.length + " UCs", action: function () { global.V3State.setPlaylist(p.id); nav({ view: "uc", uc: p.ucs[0] }); } });
+      [
+        { label: "Workbench (Derive, Entropy, Multisig, Shamir, PSBT, Network)", meta: "Tool", view: "workbench" },
+        { label: "Searchable Glossary", meta: "Docs", view: "glossary" },
+        { label: "Visual Skill Tree", meta: "Map", view: "tree" },
+        { label: "My Custody Blueprint", meta: "Plan", view: "blueprint" },
+        { label: "3-Minute Custody Drill", meta: "Quiz", view: "drill" }
+      ].forEach(function (v) {
+        if (!term || v.label.toLowerCase().indexOf(term) >= 0) {
+          items.push({ label: v.label, meta: v.meta, action: function () { nav({ view: v.view }); } });
         }
       });
       results.innerHTML = items.slice(0, 14).map(function (it, i) {

@@ -11,7 +11,7 @@
     if (sp.has("uc")) return { view: "uc", uc: Math.max(1, Math.min(36, Number(sp.get("uc")) || 1)) };
     if (sp.has("boss")) return { view: "boss", boss: String(sp.get("boss") || "boss-w1") };
     var v = sp.get("view");
-    if (v === "tree" || v === "blueprint" || v === "drill") return { view: v };
+    if (v === "tree" || v === "blueprint" || v === "drill" || v === "workbench" || v === "glossary") return { view: v };
     return { view: "home" };
   }
 
@@ -42,6 +42,10 @@
       global.V3Stage.renderMission(root, currentRoute.uc, navigate);
     } else if (currentRoute.view === "boss" && global.V3Boss) {
       global.V3Boss.render(root, currentRoute.boss, navigate);
+    } else if (currentRoute.view === "workbench" && global.V3Workbench) {
+      global.V3Workbench.renderWorkbench(root);
+    } else if (currentRoute.view === "glossary" && global.V3Workbench) {
+      global.V3Workbench.renderGlossary(root);
     } else if ((currentRoute.view === "tree" || currentRoute.view === "blueprint" || currentRoute.view === "drill") && global.V3Blueprint) {
       global.V3Blueprint.renderView(root, currentRoute.view, navigate);
     } else {

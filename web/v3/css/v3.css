@@ -555,3 +555,104 @@
     transition: none;
   }
 }
+
+/* V3 Upgrade Additions: Workbench, Segmented Controls, Metal Stamper, Diagrams, Glossary */
+.v3-tabs,
+.v3-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.v3-tab,
+.v3-seg-btn {
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.v3-tab.active,
+.v3-seg-btn.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.v3-diag-img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 4px;
+}
+
+.v3-metal-plate {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+
+.v3-metal-cell {
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: monospace;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.v3-word-tile-btn {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.v3-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 0.82rem;
+  resize: vertical;
+}
+
+.v3-hud-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.v3-hud-select {
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.v3-timer-pill {
+  font-family: monospace;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .v3-tab,
+  .v3-seg-btn {
+    min-height: 44px;
+  }
+}
